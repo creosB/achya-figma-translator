@@ -94,8 +94,11 @@ npm run build
 | Command | Description |
 | --- | --- |
 | `npm run build` | Validate + production build |
+| `npm run build --release` | Validate + production build + release ZIP |
+| `npm run build:release` | Alias for release build + ZIP |
 | `npm run build:dev` | Development build |
 | `npm run build:prod` | Production build (minified) |
+| `npm run release:zip` | Create release ZIP from current build |
 | `npm run watch` | Watch and rebuild code |
 | `npm run validate` | Lint + typecheck + format check |
 | `npm run test` | Build + TXT/import flow tests |

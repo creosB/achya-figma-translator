@@ -5,7 +5,8 @@
   "main": "dist/code.js",
   "scripts": {
     "dev": "npm run watch",
-    "build": "npm run validate && npm run build:prod",
+    "build": "node scripts/build.mjs",
+    "build:release": "node scripts/build.mjs --release",
     "build:dev": "esbuild src/code.ts --bundle --outfile=dist/code.js --target=es2017 --format=iife --platform=browser",
     "build:prod": "esbuild src/code.ts --bundle --outfile=dist/code.js --target=es2017 --format=iife --platform=browser --minify --drop:console --mangle-props=keep_quoted",
     "watch": "esbuild src/code.ts --bundle --outfile=dist/code.js --target=es2017 --format=iife --platform=browser --watch",
@@ -20,6 +21,7 @@
     "test:apply-multi": "npx tsx src/test/multi-language-apply.test.ts",
     "test:apply-duplicate": "npx tsx src/test/multi-language-duplicate-frame.test.ts",
     "test:apply-new-page": "npx tsx src/test/multi-language-new-page.test.ts",
+    "release:zip": "node scripts/release-zip.mjs",
     "clean": "rimraf dist",
     "validate": "npm run lint && npm run typecheck && npm run format:check",
     "test": "npm run build && npm run test:txt-import && npm run test:import-flow",
