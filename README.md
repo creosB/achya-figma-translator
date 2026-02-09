@@ -6,6 +6,7 @@
 
 Achya: Figma Translator helps you extract UI text from Figma, translate it quickly, and apply validated results back to your design.
 
+[![Figma](https://github.com/creosB/creosB/blob/main/assets/Figma%20Community.svg)](https://www.figma.com/community/plugin/1602500612875796442)
 [![sponsor](https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png)](https://www.buymeacoffee.com/creos)
 
 ## Overview
