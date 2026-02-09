@@ -1,7 +1,7 @@
 # Achya: Figma Translator
 
 <p align="center">
-  <img src="src/assets/logo.png" alt="Achya Logo" width="120" />
+  <img src="src/assets/logo.png" alt="Achya Logo" />
 </p>
 
 Achya: Figma Translator helps you extract UI text from Figma, translate it quickly, and apply validated results back to your design.
