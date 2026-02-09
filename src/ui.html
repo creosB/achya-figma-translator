@@ -1,0 +1,3970 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Achya: Figma Translator</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --surface-softer: #f1f5f9;
+      --control-bg: #ffffff;
+      --control-bg-alt: #fafbfc;
+      --primary: #18a0fb;
+      --primary-hover: #0d8be6;
+      --primary-light: #e0f2fe;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --text-accent: #18a0fb;
+      --border: #e2e8f0;
+      --border-focus: #18a0fb;
+      --info-bg: #eff6ff;
+      --info-border: #bfdbfe;
+      --success-bg: #f0fdf4;
+      --success-border: #86efac;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --warning-bg: #fef3c7;
+      --warning-text: #d97706;
+      --chip-bg: #e2e8f0;
+      --chip-hover: #cbd5e1;
+      --chip-text: #475569;
+      --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+      --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      --ease-out: cubic-bezier(0.4, 0, 0.2, 1);
+      color-scheme: light;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html,
+    body {
+      height: 100%;
+    }
+    
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--text-main);
+      background: var(--bg);
+      padding: 14px;
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    
+    .container {
+      max-width: 100%;
+      min-height: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .top-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .top-logo {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+      flex-shrink: 0;
+      border-radius: 6px;
+      background: var(--control-bg);
+      border: 1px solid var(--border);
+    }
+
+    .top-copy {
+      min-width: 0;
+    }
+
+    .top-bar-title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-main);
+    }
+
+    .top-bar-subtitle {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .top-bar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #premiumToggleBtn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .premium-status-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #14532d;
+      background: #dcfce7;
+      border: 1px solid #86efac;
+    }
+
+    .settings-panel {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+      padding: 14px;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .settings-note {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .language-list {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--control-bg);
+      max-height: 120px;
+      overflow-y: auto;
+    }
+
+    .language-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+
+    .language-row:last-child {
+      border-bottom: none;
+    }
+
+    .language-code {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-main);
+      min-width: 42px;
+    }
+
+    .language-name {
+      font-size: 11px;
+      color: var(--text-muted);
+      flex: 1;
+    }
+
+    .language-add {
+      display: grid;
+      grid-template-columns: 110px 1fr auto;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .helper-text {
+      margin-top: 6px;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .mode-summary {
+      font-size: 11px;
+      color: var(--text-main);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+    }
+
+    .selector-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .selector-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      padding: 10px;
+    }
+
+    .selector-card > label {
+      margin-bottom: 6px;
+    }
+
+    .selector-card select {
+      background: var(--control-bg);
+    }
+
+    .selector-summary {
+      margin-top: 6px;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .quick-flow-card {
+      border: 1px solid var(--info-border);
+      border-radius: var(--radius-sm);
+      background: var(--info-bg);
+      padding: 10px;
+    }
+
+    .language-pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .language-pill {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--info-border);
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-accent);
+      background: var(--surface-softer);
+    }
+
+    .advanced-panel {
+      margin-top: 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--control-bg);
+      overflow: hidden;
+    }
+
+    .advanced-panel > summary {
+      cursor: pointer;
+      list-style: none;
+      padding: 10px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-main);
+      background: var(--surface-soft);
+      border-bottom: 1px solid transparent;
+      user-select: none;
+    }
+
+    .advanced-panel > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .advanced-panel[open] > summary {
+      border-bottom-color: var(--border);
+    }
+
+    .advanced-panel-body {
+      padding: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .selector-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .notification-stack {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 9999;
+      pointer-events: none;
+      width: min(320px, calc(100vw - 24px));
+    }
+
+    .notification {
+      pointer-events: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      box-shadow: var(--shadow-md);
+      padding: 10px 12px;
+      font-size: 11px;
+      color: var(--text-main);
+      opacity: 0;
+      transform: translateY(-4px);
+      animation: notice-in 180ms var(--ease-out) forwards;
+    }
+
+    .notification.success {
+      border-color: var(--success-border);
+      background: var(--success-bg);
+    }
+
+    .notification.error {
+      border-color: var(--danger-border);
+      background: var(--danger-bg);
+    }
+
+    .notification.info {
+      border-color: var(--info-border);
+      background: var(--info-bg);
+    }
+
+    @keyframes notice-in {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    h2 {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    h3 {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-top: 16px;
+      margin-bottom: 8px;
+    }
+    
+    .section {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.3s var(--ease-out);
+    }
+
+    .section:hover {
+      box-shadow: var(--shadow-md);
+      border-color: var(--border);
+    }
+    
+    .form-group {
+      margin-bottom: 16px;
+    }
+    
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    
+    select, input[type="text"], textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      color: var(--text-main);
+      background: var(--control-bg);
+      transition: all 0.2s var(--ease-out);
+    }
+    
+    select:focus, input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(24, 160, 251, 0.1);
+    }
+    
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+    
+    .checkbox-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+    
+    .checkbox-row input {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    
+    .checkbox-row label {
+      margin: 0;
+      font-weight: 500;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+    
+    button {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: var(--radius-md);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s var(--spring);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    
+    button:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+    
+    button:disabled {
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      cursor: not-allowed;
+      transform: none;
+    }
+    
+    button.secondary {
+      background: transparent;
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+    
+    button.secondary:hover {
+      background: var(--surface-soft);
+      border-color: var(--border);
+    }
+    
+    .button-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    
+    .stat {
+      text-align: center;
+      padding: 10px;
+      background: var(--primary-light);
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(24, 160, 251, 0.1);
+    }
+    
+    .stat-value {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    
+    .stat-label {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    
+    .entry-list {
+      max-height: min(38vh, 360px);
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--control-bg);
+    }
+    
+    .entry-item {
+      padding: 14px;
+      border-bottom: 1px solid var(--border);
+      transition: all 0.1s var(--ease-out);
+    }
+    
+    .entry-item:hover {
+      background: var(--bg);
+    }
+    
+    .entry-item:last-child {
+      border-bottom: none;
+    }
+    
+    .entry-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    
+    .entry-key {
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--surface-softer);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    
+    .entry-status {
+      font-size: 9px;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+    
+    .entry-status.translate {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+    
+    .entry-status.dont_translate {
+      background: var(--danger-bg);
+      color: #ef4444;
+    }
+    
+    .entry-status.needs_review {
+      background: var(--warning-bg);
+      color: var(--warning-text);
+    }
+    
+    .entry-text {
+      font-size: 12px;
+      color: var(--text-main);
+      line-height: 1.5;
+      font-weight: 450;
+    }
+    
+    .entry-path {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    
+    .search-box {
+      margin-bottom: 16px;
+      position: relative;
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--text-muted);
+    }
+    
+    .empty-state-icon {
+      font-size: 28px;
+      margin-bottom: 12px;
+      opacity: 0.5;
+    }
+    
+    .toggle-section {
+      position: relative;
+    }
+    
+    .toggle-header {
+      cursor: pointer;
+      user-select: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .toggle-icon {
+      transition: transform 0.3s var(--spring);
+      opacity: 0.4;
+    }
+    
+    .toggle-section.collapsed .toggle-icon {
+      transform: rotate(-90deg);
+    }
+    
+    .toggle-content {
+      overflow: visible;
+      transition: opacity 0.3s var(--ease-out), transform 0.3s var(--ease-out), padding-top 0.2s var(--ease-out);
+      opacity: 1;
+      transform: translateY(0);
+      padding-top: 16px;
+    }
+    
+    .toggle-section.collapsed .toggle-content {
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(-8px);
+      padding-top: 0;
+      pointer-events: none;
+    }
+    
+    .hidden {
+      display: none !important;
+    }
+
+    /* Scrollbar Styling */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--text-muted);
+    }
+
+    hr {
+      margin: 20px 0;
+      border: none;
+      border-top: 1px solid var(--border);
+    }
+
+    .status-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .status-actions button {
+      padding: 4px 10px;
+      font-size: 10px;
+      border-radius: 6px;
+    }
+
+    /* Canvas Editor Specifics */
+    .canvas-entry {
+      background: var(--control-bg);
+      border-radius: 12px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+      padding: 16px;
+      transition: box-shadow 0.2s ease, transform 0.2s ease;
+    }
+
+    .canvas-entry:hover {
+      box-shadow: 0 8px 12px rgba(0,0,0,0.06);
+      border-color: var(--border-focus);
+      transform: translateY(-1px);
+    }
+
+    .canvas-grid {
+      display: flex;
+      gap: 16px;
+      margin-top: 12px;
+    }
+
+    .canvas-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .canvas-col label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin: 0;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .canvas-source-box {
+      background: var(--surface-soft);
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      line-height: 1.5;
+      border: 1px solid var(--border);
+      min-height: 56px;
+      color: var(--text-main);
+    }
+
+    .canvas-translation-input {
+      width: 100%;
+      min-height: 56px;
+      font-size: 12px;
+      line-height: 1.5;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--control-bg);
+      color: var(--text-main);
+      transition: all 0.2s var(--ease-out);
+      font-family: 'Inter', sans-serif;
+    }
+
+    .canvas-translation-input.has-draft {
+      border-color: var(--success-border);
+      background: var(--success-bg);
+      box-shadow: 0 0 0 1px #10b981;
+    }
+
+    .canvas-translation-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(24, 160, 251, 0.15);
+      outline: none;
+    }
+
+    .canvas-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .canvas-actions button {
+      padding: 4px 10px;
+      font-size: 10px;
+    }
+
+    .mode-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    /* Instance Badge & List */
+    .badge-instances {
+      background: var(--chip-bg); 
+      color: var(--chip-text); 
+      font-size: 10px; 
+      padding: 2px 6px; 
+      border-radius: 10px; 
+      font-weight: 700; 
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      margin-left: 8px;
+    }
+    .badge-instances:hover { background: var(--chip-hover); }
+
+    .instances-list {
+      margin-top: 12px;
+      background: var(--surface-soft);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .instance-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+    }
+    .instance-item:last-child { border-bottom: none; }
+    .instance-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .instance-page { font-weight: 600; color: var(--text-main); }
+    .instance-path { color: var(--text-muted); font-size: 10px; }
+    
+    .instance-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .detach-btn {
+      background: var(--control-bg);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 4px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 10px;
+    }
+    .detach-btn:hover {
+      background: var(--surface-softer);
+      border-color: var(--border-focus);
+    }
+    
+    .find-btn {
+      background: var(--control-bg);
+      border: 1px solid var(--border);
+      color: var(--text-accent);
+      padding: 4px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 10px;
+    }
+    .find-btn:hover {
+      background: var(--info-bg);
+      border-color: var(--border-focus);
+    }
+
+    .premium-modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .premium-modal-overlay.is-open {
+      display: flex;
+    }
+
+    .premium-modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(4px);
+    }
+
+    .premium-modal {
+      position: relative;
+      width: 100%;
+      max-width: 460px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: linear-gradient(165deg, var(--control-bg) 0%, var(--surface-soft) 100%);
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+      overflow: hidden;
+      animation: premium-modal-in 180ms var(--ease-out) forwards;
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    .premium-modal-header {
+      padding: 18px 20px 8px 20px;
+    }
+
+    .premium-modal-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+
+    .premium-modal-subtitle {
+      margin-top: 4px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .premium-modal-body {
+      padding: 12px 20px 20px 20px;
+    }
+
+    .premium-features {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .premium-feature {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      font-size: 11px;
+      color: var(--text-main);
+    }
+
+    .premium-form {
+      display: grid;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .premium-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--control-bg);
+      color: var(--text-main);
+      font-size: 12px;
+      transition: border-color 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
+    }
+
+    .premium-input:focus {
+      outline: none;
+      border-color: #18a0fb;
+      box-shadow: 0 0 0 3px rgba(24, 160, 251, 0.15);
+    }
+
+    .premium-status {
+      margin-top: 10px;
+      font-size: 11px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      display: none;
+    }
+
+    .premium-status.show {
+      display: block;
+    }
+
+    .premium-status.success {
+      color: #166534;
+      background: var(--success-bg);
+      border-color: var(--success-border);
+    }
+
+    .premium-status.error {
+      color: #991b1b;
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+    }
+
+    .premium-status.info {
+      color: #1e3a8a;
+      background: var(--info-bg);
+      border-color: var(--info-border);
+    }
+
+    .premium-actions {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .premium-btn {
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.18s var(--ease-out), box-shadow 0.18s var(--ease-out);
+    }
+
+    .premium-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .premium-btn.primary {
+      color: #fff;
+      background: linear-gradient(135deg, #16a34a, #22c55e);
+      box-shadow: 0 8px 18px rgba(34, 197, 94, 0.3);
+    }
+
+    .premium-btn.secondary {
+      color: var(--text-main);
+      background: var(--surface-soft);
+      border-color: var(--border);
+    }
+
+    .premium-btn:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .premium-close {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 30px;
+      height: 30px;
+      border: none;
+      border-radius: 8px;
+      color: var(--text-muted);
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .premium-close:hover {
+      background: var(--surface-softer);
+    }
+
+    @keyframes premium-modal-in {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    :root[data-theme='brutal'] {
+      --bg: #0f1012;
+      --surface: #17181c;
+      --surface-soft: #1f2025;
+      --surface-softer: #25272e;
+      --control-bg: #17181c;
+      --control-bg-alt: #1f2025;
+      --primary: #bfa66a;
+      --primary-hover: #a68f57;
+      --primary-light: rgba(191, 166, 106, 0.16);
+      --text-main: #f7f2e7;
+      --text-muted: #c6b996;
+      --text-accent: #d7c18a;
+      --border: #4a3f28;
+      --border-focus: #bfa66a;
+      --info-bg: rgba(191, 166, 106, 0.14);
+      --info-border: rgba(191, 166, 106, 0.45);
+      --success-bg: rgba(16, 185, 129, 0.15);
+      --success-border: rgba(16, 185, 129, 0.5);
+      --danger-bg: rgba(239, 68, 68, 0.16);
+      --danger-border: rgba(239, 68, 68, 0.48);
+      --warning-bg: rgba(245, 158, 11, 0.16);
+      --warning-text: #fbbf24;
+      --chip-bg: #25272e;
+      --chip-hover: #2e313b;
+      --chip-text: #d2c5a3;
+      --shadow-sm: 5px 5px 0 rgba(0, 0, 0, 0.9);
+      --shadow-md: 9px 9px 0 rgba(0, 0, 0, 0.95);
+      color-scheme: dark;
+    }
+
+    :root[data-theme='brutal'] body {
+      background: #0f1012;
+    }
+
+    :root[data-theme='synthwave'] {
+      --bg: #0a0014;
+      --surface: #140022;
+      --surface-soft: #1c0030;
+      --surface-softer: #250047;
+      --control-bg: #140022;
+      --control-bg-alt: #1c0030;
+      --primary: #ff00e6;
+      --primary-hover: #ff45ed;
+      --primary-light: rgba(255, 0, 230, 0.18);
+      --text-main: #f9f7ff;
+      --text-muted: #cbb8ff;
+      --text-accent: #00ffaa;
+      --border: #3d1a56;
+      --border-focus: #ff00e6;
+      --info-bg: rgba(255, 0, 230, 0.14);
+      --info-border: rgba(255, 0, 230, 0.5);
+      --success-bg: rgba(0, 255, 170, 0.14);
+      --success-border: rgba(0, 255, 170, 0.45);
+      --danger-bg: rgba(239, 68, 68, 0.16);
+      --danger-border: rgba(239, 68, 68, 0.5);
+      --warning-bg: rgba(245, 158, 11, 0.16);
+      --warning-text: #facc15;
+      --chip-bg: #2a0c43;
+      --chip-hover: #3a165d;
+      --chip-text: #edd8ff;
+      --shadow-sm: 0 0 0 1px rgba(255, 0, 230, 0.25);
+      --shadow-md: 0 16px 36px rgba(255, 0, 230, 0.2);
+      color-scheme: dark;
+    }
+
+    :root[data-theme='synthwave'] body {
+      background:
+        radial-gradient(1200px 600px at 50% 120%, rgba(255, 0, 230, 0.12), transparent 60%),
+        radial-gradient(800px 400px at 50% -20%, rgba(0, 255, 170, 0.08), transparent 60%),
+        linear-gradient(180deg, #05000b 0%, #0a0014 35%, #110022 100%);
+    }
+
+    :root[data-theme='neo-noir'] {
+      --bg: #0b0b0e;
+      --surface: #12121a;
+      --surface-soft: #181826;
+      --surface-softer: #202033;
+      --control-bg: #12121a;
+      --control-bg-alt: #181826;
+      --primary: #7a4dff;
+      --primary-hover: #8b63ff;
+      --primary-light: rgba(122, 77, 255, 0.2);
+      --text-main: #e6e6ef;
+      --text-muted: #a8a8c7;
+      --text-accent: #7a4dff;
+      --border: #2a2a3c;
+      --border-focus: #7a4dff;
+      --info-bg: rgba(122, 77, 255, 0.15);
+      --info-border: rgba(122, 77, 255, 0.5);
+      --success-bg: rgba(16, 185, 129, 0.14);
+      --success-border: rgba(16, 185, 129, 0.45);
+      --danger-bg: rgba(239, 68, 68, 0.16);
+      --danger-border: rgba(239, 68, 68, 0.5);
+      --warning-bg: rgba(245, 158, 11, 0.16);
+      --warning-text: #fbbf24;
+      --chip-bg: #232336;
+      --chip-hover: #2d2d46;
+      --chip-text: #c3c3da;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.55);
+      --shadow-md: 0 18px 40px rgba(0, 0, 0, 0.65);
+      color-scheme: dark;
+    }
+
+    :root[data-theme='neo-noir'] body {
+      background:
+        radial-gradient(1000px 500px at 20% 0%, rgba(122, 77, 255, 0.12), transparent 60%),
+        radial-gradient(800px 600px at 100% 100%, rgba(0, 190, 220, 0.08), transparent 60%),
+        #0b0b0e;
+    }
+
+    :root[data-theme='neo-anime'] {
+      --bg: #0c0d10;
+      --surface: #13151c;
+      --surface-soft: #1a1d27;
+      --surface-softer: #222734;
+      --control-bg: #13151c;
+      --control-bg-alt: #1a1d27;
+      --primary: #ff6bd6;
+      --primary-hover: #ff86de;
+      --primary-light: rgba(255, 107, 214, 0.18);
+      --text-main: #fefbff;
+      --text-muted: #c8b7d7;
+      --text-accent: #ff6bd6;
+      --border: #3f2c48;
+      --border-focus: #ff6bd6;
+      --info-bg: rgba(255, 107, 214, 0.14);
+      --info-border: rgba(255, 107, 214, 0.45);
+      --success-bg: rgba(16, 185, 129, 0.14);
+      --success-border: rgba(16, 185, 129, 0.45);
+      --danger-bg: rgba(239, 68, 68, 0.16);
+      --danger-border: rgba(239, 68, 68, 0.5);
+      --warning-bg: rgba(245, 158, 11, 0.16);
+      --warning-text: #facc15;
+      --chip-bg: #2a3040;
+      --chip-hover: #333a4d;
+      --chip-text: #dfd3ea;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
+      --shadow-md: 0 14px 34px rgba(0, 0, 0, 0.52);
+      color-scheme: dark;
+    }
+
+    :root[data-theme='neo-anime'] body {
+      background:
+        radial-gradient(70% 50% at 10% 20%, rgba(255, 107, 214, 0.18), transparent 70%),
+        radial-gradient(50% 30% at 90% 10%, rgba(120, 202, 255, 0.16), transparent 70%),
+        linear-gradient(180deg, #0b0c11 0%, #0c0d10 100%);
+    }
+
+    :root[data-theme='glass'] {
+      --bg: #0d0f14;
+      --surface: rgba(255, 255, 255, 0.07);
+      --surface-soft: rgba(255, 255, 255, 0.09);
+      --surface-softer: rgba(255, 255, 255, 0.13);
+      --control-bg: rgba(255, 255, 255, 0.08);
+      --control-bg-alt: rgba(255, 255, 255, 0.1);
+      --primary: #70b8ff;
+      --primary-hover: #8bc6ff;
+      --primary-light: rgba(112, 184, 255, 0.2);
+      --text-main: #e9eef7;
+      --text-muted: #bbcadf;
+      --text-accent: #70b8ff;
+      --border: rgba(255, 255, 255, 0.16);
+      --border-focus: #70b8ff;
+      --info-bg: rgba(112, 184, 255, 0.18);
+      --info-border: rgba(112, 184, 255, 0.5);
+      --success-bg: rgba(16, 185, 129, 0.16);
+      --success-border: rgba(16, 185, 129, 0.45);
+      --danger-bg: rgba(239, 68, 68, 0.16);
+      --danger-border: rgba(239, 68, 68, 0.45);
+      --warning-bg: rgba(245, 158, 11, 0.16);
+      --warning-text: #fde68a;
+      --chip-bg: rgba(255, 255, 255, 0.14);
+      --chip-hover: rgba(255, 255, 255, 0.2);
+      --chip-text: #e5edf8;
+      --shadow-sm: 0 10px 30px rgba(2, 8, 23, 0.28);
+      --shadow-md: 0 18px 44px rgba(2, 8, 23, 0.42);
+      color-scheme: dark;
+    }
+
+    :root[data-theme='glass'] body {
+      background:
+        radial-gradient(60% 40% at 80% 20%, rgba(148, 233, 255, 0.18), transparent 70%),
+        radial-gradient(40% 50% at 10% 80%, rgba(255, 170, 212, 0.15), transparent 70%),
+        linear-gradient(180deg, #0b0e12 0%, #0d1117 100%);
+    }
+
+    :root[data-theme='glass'] .section,
+    :root[data-theme='glass'] .settings-panel,
+    :root[data-theme='glass'] .notification {
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+  </style>
+</head>
+<body>
+  <div id="notificationStack" class="notification-stack"></div>
+  <div class="container">
+    <div class="top-bar">
+      <div class="top-brand">
+        <img
+          class="top-logo"
+          src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAYAAAByDd+UAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAKxSURBVEhL7ZbbU9pAFMb7v/U/873PfetLX/rQ6VSn9qUCWqgXwk2QmgkookiEBAi57OYGX/cEkEuj4tShL/6Yb0iyZ8+X3XPY4c14PH4rtLUpkeE7bBAy3KKL8QZEvBq+qIhnG86IG3tKxNqGRBCOcNs2wLk3fbJM3LxFEWsY0mdyTXR0Cyd5BY1LFe1WB5bFYPRMhGE4jZiwnGM+/1mGzHFRr14jtVdAZr+EsjA+SBaQ+pFDRaqjeXkHy+YicsJoPJ9LImIMl4NIM3wvgN4xoHUGGI1G4skY8nkDmWMZtfMWsunf2N45wfa3DEqVBoKAYpbzPLlCgttiy/z4uhHW0MGvQxk5ScG52IHdzwl8+bQrau1H44u51jI8K0iweyos5sFwOIJodRO8MAALPTiM43sqi7RURLlSw9ftPRiGE8Us5nrUkLBsB3I2ie5NC3fdISzuYmBa8AMfjNlgvrgX3217gFrjCu8/fMRO4qd4kdl2zktEPGhImOKty0UJ+kUJWlMFFx1JeEPx07AGsJkZ3bvCvK53oDRvkC5WwKfbv9oPxN+GorPoyjZNpDJHkPNp9IUh6w9hqyp8cwjPNBAKE9NlYnUcXZvh2ugjmT9EvXVN6aI8kaJsExHLhpGZ6EbOorplM0m0lSI61UPwgYpRECJ0521P8CCA5fnwQx/HtTOE0/pOzNY0dIWhXC2LNt9HtXAMtX4K7TQBrjej8ThoJjVQZLKyspmI+BqKCT1dQ1Wu4eAoDykroSHto1NKwL6rIfRYFOPZBmztVuyIc59wdVWLIh5tGoKOrL6mo1E+hZI9QquaQ1cpoHdRQU9sd/9KARc1JR5a2UzEg4YzLeK5Lrhjw+zpMDRxjnZv7w+EuLmrIp40XNQqdFaSYVxsnIhnGf6riFfDFxXxXww3+M8b+AOn5OjpxLCxiwAAAABJRU5ErkJggg=="
+          alt="Achya logo"
+          onerror="this.style.display='none'; var badge=document.getElementById('achyaLogoFallback'); if (badge) badge.style.display='inline-flex';"
+        />
+        <div
+          id="achyaLogoFallback"
+          style="display:none;width:28px;height:28px;border-radius:6px;background:#18a0fb;color:#fff;align-items:center;justify-content:center;font-size:11px;font-weight:700;"
+        >
+          A
+        </div>
+        <div class="top-copy">
+        <div class="top-bar-title">Achya: Figma Translator</div>
+        <div class="top-bar-subtitle">Translation workflow for non-technical users</div>
+        </div>
+      </div>
+      <div class="top-bar-actions">
+        <button type="button" class="secondary" id="premiumToggleBtn">
+          Premium
+          <span id="premiumStatusBadge" class="premium-status-badge hidden">Active</span>
+        </button>
+        <button type="button" class="secondary" id="settingsToggleBtn">Settings</button>
+      </div>
+    </div>
+
+    <div id="settingsPanel" class="settings-panel hidden">
+      <div class="settings-grid">
+        <div class="form-group" style="margin-bottom: 0;">
+          <label>Languages</label>
+          <div id="settingsLanguageList" class="language-list"></div>
+          <div class="language-add">
+            <input type="text" id="newLanguageCode" placeholder="Code (PT-BR)" maxlength="10" />
+            <input type="text" id="newLanguageName" placeholder="Language name (Portuguese - Brazil)" maxlength="40" />
+            <button type="button" id="addLanguageBtn">Add</button>
+          </div>
+          <div class="settings-note">Any language you add here appears in every language selector.</div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0;">
+          <label>Default Placement Mode</label>
+          <select id="settingsPlacementMode"></select>
+          <div class="settings-note">Used when applying imported translations to Figma.</div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0;">
+          <label>Plugin Window Size</label>
+          <select id="settingsPluginSize">
+            <option value="compact">Compact</option>
+            <option value="standard">Standard</option>
+            <option value="large">Large</option>
+          </select>
+          <div class="settings-note">Resize the plugin for larger review and editing areas.</div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0;">
+          <label>Theme</label>
+          <select id="settingsTheme"></select>
+          <div id="settingsThemeStatus" class="settings-note">Verify premium license to unlock premium themes.</div>
+          <button
+            type="button"
+            id="settingsThemeUnlockBtn"
+            class="secondary hidden"
+            style="margin-top: 8px; padding: 6px 10px; font-size: 10px;"
+          >
+            Unlock Premium Themes
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 1: Scan -->
+    <div class="section toggle-section" id="scanSection">
+      <div class="toggle-header">
+        <h2>1. Scan for Text</h2>
+        <svg class="toggle-icon" width="10" height="6" viewBox="0 0 10 6" fill="none">
+          <path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="toggle-content">
+        <div class="form-group">
+          <label>Scan Scope</label>
+          <select id="scanScope">
+            <option value="selection">Current Selection</option>
+            <option value="currentPage" selected>Current Page</option>
+            <option value="document">Entire Document</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label>Options</label>
+          <div class="checkbox-group">
+            <label class="checkbox-row">
+              <input type="checkbox" id="includeHidden" />
+              <span>Include hidden layers</span>
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="includeLocked" />
+              <span>Include locked layers</span>
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="includeInstances" checked />
+              <span>Include component instances</span>
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="deduplicate" checked />
+              <span>Group identical strings</span>
+            </label>
+          </div>
+        </div>
+        
+        <button onclick="window.scanText()" id="scanBtn">Scan Now</button>
+      </div>
+    </div>
+    
+    <!-- Section 2: Review -->
+    <div class="section toggle-section" id="reviewSection">
+      <div class="toggle-header">
+        <h2>2. Review & Manage</h2>
+        <svg class="toggle-icon" width="10" height="6" viewBox="0 0 10 6" fill="none">
+          <path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="toggle-content">
+        <div id="statsContainer" class="hidden">
+          <div class="stats">
+            <div class="stat">
+              <div class="stat-value" id="totalCount">0</div>
+              <div class="stat-label">Total</div>
+            </div>
+            <div class="stat">
+              <div class="stat-value" id="translateCount">0</div>
+              <div class="stat-label">To Translate</div>
+            </div>
+            <div class="stat">
+              <div class="stat-value" id="dontTranslateCount">0</div>
+              <div class="stat-label">Skip</div>
+            </div>
+            <div class="stat">
+              <div class="stat-value" id="needsReviewCount">0</div>
+              <div class="stat-label">Review</div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="search-box">
+          <input type="text" id="searchInput" placeholder="Search entries..." oninput="window.filterEntries()" />
+        </div>
+        
+        <div class="entry-list" id="entryList">
+        </div>
+        
+        <div id="emptyState" class="empty-state">
+          <div class="empty-state-icon">...</div>
+          <div>Scan for text to see entries here</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 3: Canvas Editor -->
+    <div class="section toggle-section collapsed" id="canvasSection">
+      <div class="toggle-header">
+        <h2>3. Canvas Editor</h2>
+        <svg class="toggle-icon" width="10" height="6" viewBox="0 0 10 6" fill="none">
+          <path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="toggle-content">
+        <div class="form-group">
+          <div class="selector-grid">
+            <div class="selector-card">
+              <label>Search</label>
+              <input type="text" id="canvasSearchInput" placeholder="Search by key, text, or path..." oninput="window.filterCanvasEntries()" />
+            </div>
+            <div class="selector-card">
+              <label>Active Language</label>
+              <select id="canvasLanguage" onchange="window.filterCanvasEntries()">
+                <option value="DE" selected>DE - German</option>
+              </select>
+              <div class="selector-summary">Synced with import and AI language selection.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Filter by Page</label>
+          <select id="canvasPageFilter" onchange="window.filterCanvasEntries()">
+            <option value="all">All Pages</option>
+          </select>
+        </div>
+
+        <div id="canvasEntryList" class="entry-list">
+          <!-- Canvas entries will be rendered here -->
+        </div>
+
+        <div id="canvasEmptyState" class="empty-state hidden">
+          <div class="empty-state-icon">...</div>
+          <div>No entries match your filters</div>
+        </div>
+
+        <div class="button-group" style="margin-top: 12px;">
+          <button onclick="window.applyCanvasChanges()" id="canvasApplyBtn" disabled>Apply Changes to Figma</button>
+          <button onclick="window.clearCanvasDrafts()" class="secondary">Clear Drafts</button>
+        </div>
+
+        <div id="canvasDraftStatus" style="font-size: 11px; color: #64748b; margin-top: 8px;">
+          Auto-saved drafts: 0
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 4: Import -->
+    <div class="section toggle-section collapsed" id="importSection">
+      <div class="toggle-header">
+        <h2>4. Import Translations</h2>
+        <svg class="toggle-icon" width="10" height="6" viewBox="0 0 10 6" fill="none">
+          <path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="toggle-content">
+        <!-- Simple drag & drop / file upload -->
+        <div id="importDropZone" style="
+          border: 2px dashed var(--border);
+          border-radius: var(--radius-md);
+          padding: 24px;
+          text-align: center;
+          cursor: pointer;
+          transition: all 0.2s ease;
+          background: var(--control-bg-alt);
+        ">
+          <div style="font-size: 16px; margin-bottom: 8px; color: var(--text-muted);">FILES</div>
+          <div style="font-weight: 500; margin-bottom: 4px;">Drop translation file here</div>
+          <div style="font-size: 11px; color: var(--text-muted);">or click to browse • TXT, JSON, MD • One click applies all detected languages</div>
+        </div>
+
+        <!-- Import result (hidden until file imported) -->
+        <div id="importResult" class="hidden" style="margin-top: 16px;">
+          <div id="importResultContent" style="
+            background: var(--success-bg);
+            border: 1px solid var(--success-border);
+            border-radius: var(--radius-md);
+            padding: 12px;
+          ">
+            <!-- Populated dynamically -->
+          </div>
+          
+          <div style="margin-top: 12px;">
+            <div class="button-group">
+              <button onclick="window.applyImportedTranslations('quick')" id="importApplyBtn" style="flex: 1;">
+                Apply All Imported Languages
+              </button>
+              <button type="button" class="secondary" style="flex: 1;" onclick="window.openSection('canvasSection')">
+                Open Canvas Editor
+              </button>
+            </div>
+            <div id="importQuickSummary" class="selector-summary">Import a file to see detected languages and one-click apply.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 5: Export (Last) -->
+    <div class="section toggle-section collapsed" id="exportSection">
+      <div class="toggle-header">
+        <h2>5. Export Translations</h2>
+        <svg class="toggle-icon" width="10" height="6" viewBox="0 0 10 6" fill="none">
+          <path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="toggle-content">
+        <div class="form-group">
+          <label>Quick Export (Recommended)</label>
+          <div class="quick-flow-card">
+            <div class="mode-summary">TXT template with source + all selected target languages</div>
+            <div id="quickExportLanguageSummary" class="selector-summary">Select languages in Settings. This template is optimized for bulk translation and long texts.</div>
+            <div class="button-group" style="margin-top: 10px;">
+              <button onclick="window.handleQuickTxtExport()" id="quickExportBtn" style="flex: 1;">
+                Export TXT Template
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <details class="advanced-panel" id="exportAdvancedPanel">
+          <summary>Advanced export formats</summary>
+          <div class="advanced-panel-body">
+            <div class="form-group" style="margin-bottom: 0;">
+              <label>Format</label>
+              <div style="display: flex; gap: 8px;">
+                <select id="exportFormat" style="flex: 1;">
+                  <option value="txt">TXT (Best for AI/Humans)</option>
+                  <option value="json">JSON (Developers)</option>
+                  <option value="flat_json">Flat JSON (Key=Value)</option>
+                  <option value="md">Markdown (Documentation)</option>
+                </select>
+                <button onclick="window.handleUnifiedExport()" id="exportBtn" style="flex: 1;">
+                  Export File
+                </button>
+              </div>
+              <div style="margin-top: 8px; font-size: 11px; color: var(--text-muted);">
+                Use this when you need developer-centric JSON or documentation output.
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <hr />
+
+        <h3>AI Assistance</h3>
+        <div class="form-group" style="margin-bottom: 12px;">
+          <div class="selector-grid">
+            <div class="selector-card">
+              <label>Scope</label>
+              <select id="chatGPTScope">
+                <option value="selection">Current Selection</option>
+                <option value="currentPage" selected>Current Page</option>
+                <option value="document">Entire Document</option>
+              </select>
+            </div>
+            <div class="selector-card">
+              <label>Target Language</label>
+              <select id="chatGPTTargetLanguage"></select>
+              <div class="selector-summary">Synced with canvas and import language selection.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="button-group">
+          <button onclick="window.sendToChatGPT()" id="sendToChatGPTBtn" disabled>Send to ChatGPT</button>
+          <button onclick="window.sendToChatGPTMulti()" id="sendToChatGPTMultiBtn" class="secondary" disabled>Send Multi-Language</button>
+        </div>
+        <div class="selector-summary" style="margin-top: 8px;">Multi-language action uses your selected languages from Settings and exports all columns in one prompt.</div>
+
+        <div id="chatGPTStatus" style="font-size: 11px; color: #64748b; margin-top: 8px; display: none;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // State
+    let currentBundle = null;
+    let parsedValidation = null;
+    let lastScanOptions = null;
+    let pendingCanvasRescan = false;
+    let canvasFilterSnapshot = null;
+    let userSettings = null;
+    let importContext = null;
+
+    const DEFAULT_LANGUAGES = [
+      { code: 'EN', name: 'English' },
+      { code: 'DE', name: 'German' },
+      { code: 'FR', name: 'French' },
+      { code: 'ES', name: 'Spanish' },
+      { code: 'PT', name: 'Portuguese' },
+      { code: 'NL', name: 'Dutch' },
+      { code: 'SV', name: 'Swedish' },
+      { code: 'NO', name: 'Norwegian' },
+      { code: 'DA', name: 'Danish' },
+      { code: 'FI', name: 'Finnish' },
+      { code: 'PL', name: 'Polish' },
+      { code: 'CS', name: 'Czech' },
+      { code: 'TR', name: 'Turkish' },
+      { code: 'RU', name: 'Russian' },
+      { code: 'UK', name: 'Ukrainian' },
+      { code: 'AR', name: 'Arabic' },
+      { code: 'HE', name: 'Hebrew' },
+      { code: 'HI', name: 'Hindi' },
+      { code: 'JA', name: 'Japanese' },
+      { code: 'KO', name: 'Korean' },
+      { code: 'ZH', name: 'Chinese' },
+      { code: 'TH', name: 'Thai' },
+      { code: 'VI', name: 'Vietnamese' },
+      { code: 'ID', name: 'Indonesian' },
+      { code: 'IT', name: 'Italian' }
+    ];
+
+    const PLACEMENT_MODE_LABELS = {
+      inPlace: 'Overwrite original text',
+      duplicateFrame: 'Clone on current page',
+      newPage: 'Create new pages'
+    };
+
+    const PLACEMENT_MODE_OPTIONS = ['duplicateFrame', 'inPlace', 'newPage'];
+
+    const PLUGIN_SIZE_OPTIONS = {
+      compact: { width: 540, height: 720 },
+      standard: { width: 600, height: 800 },
+      large: { width: 760, height: 980 }
+    };
+
+    const THEME_OPTIONS = [
+      { value: 'default', label: 'Default', premium: false },
+      { value: 'brutal', label: 'Neo Brutalism', premium: true },
+      { value: 'synthwave', label: 'Synthwave Futuristic', premium: true },
+      { value: 'neo-noir', label: 'Neo Noir', premium: true },
+      { value: 'neo-anime', label: 'Neo Anime', premium: true },
+      { value: 'glass', label: 'Glassmorphism', premium: true }
+    ];
+
+    const PREMIUM_CHECKOUT_URL = 'https://artistscompany.lemonsqueezy.com/checkout/buy/f9471144-a62b-47c7-b977-a1b3a152aeb0';
+    const PREMIUM_MAX_ATTEMPTS = 3;
+    const PREMIUM_ATTEMPT_WINDOW_MS = 5 * 60 * 1000;
+    const PREMIUM_EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const PREMIUM_CODE_PATTERN =
+      /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
+
+    const premiumAttemptMap = new Map();
+    const premiumUi = {
+      overlay: null,
+      emailInput: null,
+      codeInput: null,
+      statusBox: null,
+      buyBtn: null,
+      verifyBtn: null,
+      formEl: null,
+      currentStatus: null
+    };
+
+    function sanitizeTheme(themeValue) {
+      const normalized = String(themeValue || '').trim().toLowerCase();
+      return THEME_OPTIONS.some(option => option.value === normalized) ? normalized : 'default';
+    }
+
+    function isPremiumTheme(themeValue) {
+      const theme = sanitizeTheme(themeValue);
+      const option = THEME_OPTIONS.find(item => item.value === theme);
+      return !!option?.premium;
+    }
+
+    function hasPremiumStatusResolved() {
+      return !!(
+        premiumUi.currentStatus &&
+        typeof premiumUi.currentStatus === 'object' &&
+        premiumUi.currentStatus.success === true
+      );
+    }
+
+    function isPremiumActive() {
+      return !!(
+        premiumUi.currentStatus &&
+        typeof premiumUi.currentStatus === 'object' &&
+        premiumUi.currentStatus.isPremium === true
+      );
+    }
+
+    function applyTheme(themeValue) {
+      const theme = sanitizeTheme(themeValue);
+      const root = document.documentElement;
+      if (!root) return;
+
+      if (theme === 'default') {
+        root.removeAttribute('data-theme');
+      } else {
+        root.setAttribute('data-theme', theme);
+      }
+    }
+
+    function getThemeOptionsMarkup(selectedTheme, premiumEnabled) {
+      return THEME_OPTIONS.map(option => {
+        const selected = option.value === selectedTheme ? 'selected' : '';
+        const disabled = option.premium && !premiumEnabled ? 'disabled' : '';
+        const suffix = option.premium ? ' (Premium)' : '';
+        return `<option value="${option.value}" ${selected} ${disabled}>${option.label}${suffix}</option>`;
+      }).join('');
+    }
+
+    function syncThemeControls(options = {}) {
+      const {
+        enforcePremium = false,
+        persistOnEnforce = false,
+        notifyOnEnforce = false
+      } = options;
+
+      if (!userSettings) return false;
+
+      const premiumEnabled = isPremiumActive();
+      const resolved = hasPremiumStatusResolved();
+      let forcedReset = false;
+
+      if (enforcePremium && resolved && !premiumEnabled && isPremiumTheme(userSettings.theme)) {
+        userSettings.theme = 'default';
+        forcedReset = true;
+      }
+
+      userSettings.theme = sanitizeTheme(userSettings.theme);
+      applyTheme(userSettings.theme);
+
+      const themeSelectEl = document.getElementById('settingsTheme');
+      if (themeSelectEl) {
+        themeSelectEl.innerHTML = getThemeOptionsMarkup(userSettings.theme, premiumEnabled);
+        themeSelectEl.value = userSettings.theme;
+        themeSelectEl.disabled = !premiumEnabled;
+      }
+
+      const statusEl = document.getElementById('settingsThemeStatus');
+      if (statusEl) {
+        statusEl.textContent = premiumEnabled
+          ? 'Premium themes unlocked.'
+          : 'Verify premium license to unlock premium themes.';
+      }
+
+      const unlockBtn = document.getElementById('settingsThemeUnlockBtn');
+      if (unlockBtn) {
+        unlockBtn.classList.toggle('hidden', premiumEnabled);
+      }
+
+      if (forcedReset && notifyOnEnforce) {
+        showNotification('Theme reset to Default. Verify premium to unlock premium themes.', 'info');
+      }
+
+      if (forcedReset && persistOnEnforce) {
+        persistUserSettings();
+      }
+
+      return forcedReset;
+    }
+
+    function isValidPremiumEmail(email) {
+      return PREMIUM_EMAIL_PATTERN.test(email);
+    }
+
+    function isValidPremiumCode(code) {
+      return PREMIUM_CODE_PATTERN.test(code);
+    }
+
+    function checkPremiumRateLimit(email) {
+      const now = Date.now();
+      const attempt = premiumAttemptMap.get(email);
+      if (attempt) {
+        if (now - attempt.timestamp < PREMIUM_ATTEMPT_WINDOW_MS) {
+          return attempt.count < PREMIUM_MAX_ATTEMPTS;
+        }
+        premiumAttemptMap.delete(email);
+      }
+      return true;
+    }
+
+    function incrementPremiumAttempts(email) {
+      const now = Date.now();
+      const attempt = premiumAttemptMap.get(email);
+      if (!attempt || now - attempt.timestamp > PREMIUM_ATTEMPT_WINDOW_MS) {
+        premiumAttemptMap.set(email, { count: 1, timestamp: now });
+        return;
+      }
+      attempt.count += 1;
+    }
+
+    function updatePremiumBadge(isPremium) {
+      const badge = document.getElementById('premiumStatusBadge');
+      if (!badge) return;
+      if (isPremium) {
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function showPremiumVerifyForm(show) {
+      if (premiumUi.formEl) {
+        premiumUi.formEl.style.display = show ? '' : 'none';
+      }
+      if (premiumUi.verifyBtn) {
+        premiumUi.verifyBtn.style.display = show ? '' : 'none';
+      }
+    }
+
+    function showPremiumStatusMessage(type, message) {
+      if (!premiumUi.statusBox) return;
+      premiumUi.statusBox.className = `premium-status ${type} show`;
+      premiumUi.statusBox.textContent = message;
+    }
+
+    function setPremiumVerifyButtonBusy(isBusy) {
+      if (!premiumUi.verifyBtn) return;
+      premiumUi.verifyBtn.disabled = isBusy;
+      premiumUi.verifyBtn.textContent = isBusy ? 'Verifying...' : 'Verify';
+    }
+
+    function updatePremiumModalFromStatus(status) {
+      premiumUi.currentStatus = status || null;
+      const isPremium = !!(status && status.isPremium === true);
+      updatePremiumBadge(isPremium);
+      syncThemeControls({
+        enforcePremium: true,
+        persistOnEnforce: true,
+        notifyOnEnforce: true
+      });
+
+      if (!premiumUi.overlay) {
+        return;
+      }
+
+      if (status && typeof status.email === 'string' && premiumUi.emailInput && !premiumUi.emailInput.value) {
+        premiumUi.emailInput.value = status.email;
+      }
+
+      if (!status || typeof status.isPremium === 'undefined') {
+        showPremiumStatusMessage('info', 'Enter your email and license to verify.');
+        showPremiumVerifyForm(true);
+        if (premiumUi.buyBtn) {
+          premiumUi.buyBtn.style.display = '';
+        }
+        return;
+      }
+
+      if (status.isPremium) {
+        showPremiumStatusMessage('success', 'Premium active. Thank you!');
+        showPremiumVerifyForm(false);
+        if (premiumUi.buyBtn) {
+          premiumUi.buyBtn.style.display = 'none';
+        }
+        return;
+      }
+
+      showPremiumStatusMessage('info', 'License not verified yet.');
+      showPremiumVerifyForm(true);
+      if (premiumUi.buyBtn) {
+        premiumUi.buyBtn.style.display = '';
+      }
+    }
+
+    function createPremiumModal() {
+      if (premiumUi.overlay) return;
+
+      const overlay = document.createElement('div');
+      overlay.className = 'premium-modal-overlay';
+      overlay.innerHTML = `
+        <div class="premium-modal-backdrop" data-premium-backdrop></div>
+        <div class="premium-modal" role="dialog" aria-modal="true" aria-labelledby="premium-title">
+          <button class="premium-close" aria-label="Close" data-premium-close>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.3 5.71a1 1 0 0 0-1.41 0L12 10.59 7.11 5.7A1 1 0 0 0 5.7 7.11L10.59 12l-4.9 4.89a1 1 0 1 0 1.41 1.42L12 13.41l4.89 4.9a1 1 0 0 0 1.42-1.42L13.41 12l4.9-4.89a1 1 0 0 0-.01-1.4Z"/></svg>
+          </button>
+          <div class="premium-modal-header">
+            <h2 id="premium-title" class="premium-modal-title">Premium</h2>
+            <div class="premium-modal-subtitle">Unlock premium features and support ongoing development.</div>
+          </div>
+          <div class="premium-modal-body">
+            <div class="premium-features">
+              <div class="premium-feature"><span>✔</span><span>Support long-term maintenance and updates.</span></div>
+              <div class="premium-feature"><span>✔</span><span>Faster support turnaround.</span></div>
+            </div>
+            <div class="premium-form" data-premium-form>
+              <input type="email" class="premium-input" placeholder="Email used at checkout" data-premium-email />
+              <input type="text" class="premium-input" placeholder="License key (UUID)" data-premium-code />
+            </div>
+            <div class="premium-status" data-premium-status></div>
+            <div class="premium-actions">
+              <button class="premium-btn primary" data-premium-buy>Upgrade</button>
+              <button class="premium-btn secondary" data-premium-verify>Verify</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.body.appendChild(overlay);
+      premiumUi.overlay = overlay;
+      premiumUi.emailInput = overlay.querySelector('[data-premium-email]');
+      premiumUi.codeInput = overlay.querySelector('[data-premium-code]');
+      premiumUi.statusBox = overlay.querySelector('[data-premium-status]');
+      premiumUi.buyBtn = overlay.querySelector('[data-premium-buy]');
+      premiumUi.verifyBtn = overlay.querySelector('[data-premium-verify]');
+      premiumUi.formEl = overlay.querySelector('[data-premium-form]');
+
+      const backdrop = overlay.querySelector('[data-premium-backdrop]');
+      const closeButton = overlay.querySelector('[data-premium-close]');
+      if (backdrop) {
+        backdrop.addEventListener('click', closePremiumModal);
+      }
+      if (closeButton) {
+        closeButton.addEventListener('click', closePremiumModal);
+      }
+
+      if (premiumUi.buyBtn) {
+        premiumUi.buyBtn.addEventListener('click', () => {
+          parent.postMessage(
+            { pluginMessage: { type: 'openExternalUrl', url: PREMIUM_CHECKOUT_URL } },
+            '*'
+          );
+        });
+      }
+
+      if (premiumUi.verifyBtn) {
+        premiumUi.verifyBtn.addEventListener('click', verifyPremiumLicense);
+      }
+
+      if (premiumUi.emailInput && premiumUi.codeInput) {
+        const handleEnter = event => {
+          if (event.key === 'Enter') {
+            event.preventDefault();
+            verifyPremiumLicense();
+          }
+        };
+        premiumUi.emailInput.addEventListener('keydown', handleEnter);
+        premiumUi.codeInput.addEventListener('keydown', handleEnter);
+      }
+
+      updatePremiumModalFromStatus(premiumUi.currentStatus);
+    }
+
+    function openPremiumModal() {
+      createPremiumModal();
+      if (premiumUi.overlay) {
+        premiumUi.overlay.classList.add('is-open');
+      }
+      updatePremiumModalFromStatus(premiumUi.currentStatus);
+    }
+
+    function closePremiumModal() {
+      if (premiumUi.overlay) {
+        premiumUi.overlay.classList.remove('is-open');
+      }
+    }
+
+    function requestPremiumStatus() {
+      parent.postMessage({ pluginMessage: { type: 'getPremiumStatus' } }, '*');
+    }
+
+    function verifyPremiumLicense() {
+      const email = premiumUi.emailInput ? premiumUi.emailInput.value.trim() : '';
+      const code = premiumUi.codeInput ? premiumUi.codeInput.value.trim() : '';
+      const normalizedEmail = email.toLowerCase();
+
+      if (!email || !code) {
+        showPremiumStatusMessage('error', 'Email and license are required.');
+        return;
+      }
+      if (!isValidPremiumEmail(normalizedEmail)) {
+        showPremiumStatusMessage('error', 'Invalid email.');
+        return;
+      }
+      if (!isValidPremiumCode(code)) {
+        showPremiumStatusMessage('error', 'Invalid license format.');
+        return;
+      }
+      if (!checkPremiumRateLimit(normalizedEmail)) {
+        showPremiumStatusMessage('error', 'Too many attempts. Try later.');
+        return;
+      }
+
+      incrementPremiumAttempts(normalizedEmail);
+      setPremiumVerifyButtonBusy(true);
+      showPremiumStatusMessage('info', 'Verifying license...');
+
+      parent.postMessage(
+        { pluginMessage: { type: 'checkPremiumStatus', email: normalizedEmail, code } },
+        '*'
+      );
+    }
+
+    function handlePremiumCheckResult(result) {
+      setPremiumVerifyButtonBusy(false);
+      if (!result || typeof result.success !== 'boolean') {
+        showPremiumStatusMessage('error', 'Verification failed.');
+        return;
+      }
+
+      if (result.success && result.isPremium) {
+        showPremiumStatusMessage('success', result.message || 'Access granted. Welcome to Premium!');
+        updatePremiumModalFromStatus({
+          success: true,
+          isPremium: true,
+          email: premiumUi.emailInput ? premiumUi.emailInput.value.trim().toLowerCase() : undefined,
+          lastChecked: typeof result.lastChecked === 'number' ? result.lastChecked : Date.now(),
+          checkPeriodDays: result.checkPeriodDays || 7
+        });
+        requestPremiumStatus();
+        setTimeout(closePremiumModal, 1200);
+        return;
+      }
+
+      if (result.success) {
+        showPremiumStatusMessage('info', result.message || 'License not active yet.');
+        requestPremiumStatus();
+        return;
+      }
+
+      showPremiumStatusMessage('error', result.error || result.message || 'Verification error');
+    }
+
+    function getPlacementModeLabel(mode) {
+      return PLACEMENT_MODE_LABELS[mode] || PLACEMENT_MODE_LABELS.duplicateFrame;
+    }
+
+    function getPlacementModeOptionsMarkup(selectedMode) {
+      const currentMode = PLACEMENT_MODE_OPTIONS.includes(selectedMode) ? selectedMode : 'duplicateFrame';
+      return PLACEMENT_MODE_OPTIONS
+        .map(mode => `<option value="${mode}" ${mode === currentMode ? 'selected' : ''}>${getPlacementModeLabel(mode)}</option>`)
+        .join('');
+    }
+
+    function renderPlacementModeSelect(selectEl, selectedMode) {
+      if (!selectEl) return;
+      selectEl.innerHTML = getPlacementModeOptionsMarkup(selectedMode);
+    }
+
+    function syncPlacementModeSelectValue(selectEl, selectedMode) {
+      if (!selectEl) return;
+      const mode = PLACEMENT_MODE_OPTIONS.includes(selectedMode) ? selectedMode : 'duplicateFrame';
+      if (selectEl.options.length === 0) {
+        renderPlacementModeSelect(selectEl, mode);
+      } else {
+        selectEl.value = mode;
+      }
+    }
+
+    function getTranslationLanguages(entries) {
+      if (!Array.isArray(entries)) return [];
+      return Array.from(
+        new Set(
+          entries.flatMap(entry =>
+            Object.keys(entry?.translations || {})
+              .map(sanitizeLanguageCode)
+              .filter(Boolean)
+          )
+        )
+      );
+    }
+
+    function getOrderedLanguageCodes(languageCodes) {
+      const uniqueCodes = Array.from(
+        new Set((languageCodes || []).map(sanitizeLanguageCode).filter(Boolean))
+      );
+      const orderMap = new Map(
+        (userSettings?.languages || []).map((lang, index) => [lang.code, index])
+      );
+
+      return uniqueCodes.sort((a, b) => {
+        const indexA = orderMap.has(a) ? orderMap.get(a) : Number.MAX_SAFE_INTEGER;
+        const indexB = orderMap.has(b) ? orderMap.get(b) : Number.MAX_SAFE_INTEGER;
+        if (indexA !== indexB) {
+          return indexA - indexB;
+        }
+        return a.localeCompare(b);
+      });
+    }
+
+    function createDefaultSettings() {
+      const defaultLanguages = DEFAULT_LANGUAGES.map(lang => ({ code: lang.code, name: lang.name }));
+      return {
+        languages: defaultLanguages,
+        placementMode: 'duplicateFrame',
+        pluginSize: 'standard',
+        theme: 'default',
+        activeLanguage: defaultLanguages[0].code,
+        selectedLanguages: [defaultLanguages[0].code]
+      };
+    }
+
+    function sanitizeLanguageCode(rawCode) {
+      return String(rawCode || '')
+        .trim()
+        .toUpperCase()
+        .replace(/[^A-Z0-9-]/g, '')
+        .slice(0, 10);
+    }
+
+    function sanitizeLanguageName(rawName, fallbackCode) {
+      const cleaned = String(rawName || '').trim();
+      return cleaned.length > 0 ? cleaned.slice(0, 40) : fallbackCode;
+    }
+
+    function sanitizeSettings(rawSettings) {
+      const defaults = createDefaultSettings();
+      const rawLanguages = Array.isArray(rawSettings?.languages) ? rawSettings.languages : defaults.languages;
+      const seen = new Set();
+      const languages = [];
+
+      for (const item of rawLanguages) {
+        const code = sanitizeLanguageCode(item?.code);
+        if (!code || seen.has(code)) continue;
+        seen.add(code);
+        languages.push({
+          code,
+          name: sanitizeLanguageName(item?.name, code)
+        });
+      }
+
+      if (languages.length === 0) {
+        defaults.languages.forEach(lang => languages.push(lang));
+      } else {
+        // Keep user-defined languages, and also ensure the built-in catalog is available.
+        defaults.languages.forEach(lang => {
+          if (!seen.has(lang.code)) {
+            seen.add(lang.code);
+            languages.push({ code: lang.code, name: lang.name });
+          }
+        });
+      }
+
+      const validLanguageCodes = new Set(languages.map(lang => lang.code));
+      const rawSelected = Array.isArray(rawSettings?.selectedLanguages) ? rawSettings.selectedLanguages : [];
+      const selectedLanguages = Array.from(
+        new Set(
+          rawSelected
+            .map(sanitizeLanguageCode)
+            .filter(code => validLanguageCodes.has(code))
+        )
+      );
+
+      const rawActiveLanguage = sanitizeLanguageCode(rawSettings?.activeLanguage || '');
+      const activeLanguage = validLanguageCodes.has(rawActiveLanguage)
+        ? rawActiveLanguage
+        : (selectedLanguages[0] || languages[0].code);
+
+      if (!selectedLanguages.includes(activeLanguage)) {
+        selectedLanguages.unshift(activeLanguage);
+      }
+
+      const placementMode = ['inPlace', 'duplicateFrame', 'newPage'].includes(rawSettings?.placementMode)
+        ? rawSettings.placementMode
+        : defaults.placementMode;
+
+      const pluginSize = ['compact', 'standard', 'large'].includes(rawSettings?.pluginSize)
+        ? rawSettings.pluginSize
+        : defaults.pluginSize;
+
+      const theme = sanitizeTheme(rawSettings?.theme || defaults.theme);
+
+      return { languages, placementMode, pluginSize, theme, activeLanguage, selectedLanguages };
+    }
+
+    function showNotification(message, type = 'info', duration = 2600) {
+      const stack = document.getElementById('notificationStack');
+      if (!stack) return;
+
+      const notice = document.createElement('div');
+      notice.className = `notification ${type}`;
+      notice.textContent = message;
+      stack.appendChild(notice);
+
+      setTimeout(() => {
+        notice.style.opacity = '0';
+        notice.style.transform = 'translateY(-4px)';
+        setTimeout(() => notice.remove(), 180);
+      }, duration);
+    }
+
+    function getFallbackLanguageCode() {
+      return userSettings?.activeLanguage || userSettings?.languages?.[0]?.code || 'DE';
+    }
+
+    function renderLanguageOptions(selectEl, selectedCodes = [], isMulti = false) {
+      if (!selectEl) return;
+
+      const previous = new Set(selectedCodes);
+      selectEl.innerHTML = userSettings.languages
+        .map(lang => `<option value="${lang.code}">${lang.code} - ${lang.name}</option>`)
+        .join('');
+
+      if (isMulti) {
+        const selectedSet = previous.size > 0 ? previous : new Set([userSettings.languages[0].code]);
+        Array.from(selectEl.options).forEach(option => {
+          option.selected = selectedSet.has(option.value);
+        });
+      } else {
+        const fallback = userSettings.languages[0]?.code || '';
+        const targetValue = previous.values().next().value || fallback;
+        if (targetValue) {
+          selectEl.value = targetValue;
+        }
+      }
+    }
+
+    function syncImportLanguageSelectorFromSettings() {
+      const importSelector = document.getElementById('importLanguageSelector');
+      if (!importSelector || !userSettings) return;
+
+      const selectedSet = new Set(userSettings.selectedLanguages);
+      Array.from(importSelector.options).forEach(option => {
+        option.selected = selectedSet.has(option.value);
+      });
+    }
+
+    function setLanguageSelection(activeLanguage, selectedLanguages, persist = true) {
+      if (!userSettings) return;
+
+      const available = new Set(userSettings.languages.map(lang => lang.code));
+      const cleanedSelection = Array.from(
+        new Set((selectedLanguages || []).map(sanitizeLanguageCode).filter(code => available.has(code)))
+      );
+
+      const cleanActive = sanitizeLanguageCode(activeLanguage || '');
+      const resolvedActive = available.has(cleanActive)
+        ? cleanActive
+        : (cleanedSelection[0] || userSettings.languages[0].code);
+
+      if (!cleanedSelection.includes(resolvedActive)) {
+        cleanedSelection.unshift(resolvedActive);
+      }
+
+      userSettings.activeLanguage = resolvedActive;
+      userSettings.selectedLanguages = cleanedSelection.length > 0
+        ? cleanedSelection
+        : [resolvedActive];
+
+      applyUserSettings(userSettings, { persist, resize: false });
+    }
+
+    function getLanguageDisplayLabel(code) {
+      const matched = userSettings.languages.find(lang => lang.code === code);
+      return matched ? `${code} - ${matched.name}` : code;
+    }
+
+    function getQuickExportLanguages() {
+      if (!userSettings) return [];
+      const selected = Array.isArray(userSettings.selectedLanguages) && userSettings.selectedLanguages.length > 0
+        ? userSettings.selectedLanguages
+        : [userSettings.activeLanguage];
+      return getOrderedLanguageCodes(selected);
+    }
+
+    function refreshQuickExportSummary() {
+      const summaryEl = document.getElementById('quickExportLanguageSummary');
+      if (!summaryEl || !userSettings) return;
+
+      const targetLanguages = getQuickExportLanguages();
+      const labeledLanguages = targetLanguages.map(code => getLanguageDisplayLabel(code));
+      const languageText = labeledLanguages.length > 0 ? labeledLanguages.join(', ') : 'None selected';
+      summaryEl.textContent = `Template columns: SOURCE${targetLanguages.length > 0 ? ` | ${targetLanguages.join(' | ')}` : ''}. Selected: ${languageText}.`;
+    }
+
+    function setPlacementMode(mode, persist = true) {
+      if (!userSettings) return;
+      if (!PLACEMENT_MODE_OPTIONS.includes(mode)) return;
+      userSettings.placementMode = mode;
+      applyUserSettings(userSettings, { persist, resize: false });
+    }
+
+    function normalizeImportedEntries(entries, metadata) {
+      if (!Array.isArray(entries)) return [];
+
+      const docLanguage = sanitizeLanguageCode(metadata?.targetLanguage || userSettings?.activeLanguage || '');
+      const normalizedEntries = [];
+
+      entries.forEach(entry => {
+        if (!entry || !entry.key) return;
+
+        if (entry.translations && typeof entry.translations === 'object') {
+          const translations = {};
+          Object.entries(entry.translations).forEach(([code, value]) => {
+            const normalizedCode = sanitizeLanguageCode(code);
+            if (normalizedCode && typeof value === 'string') {
+              translations[normalizedCode] = value;
+            }
+          });
+          if (Object.keys(translations).length > 0) {
+            normalizedEntries.push({
+              key: entry.key,
+              nodeId: entry.nodeId || '',
+              translations
+            });
+          }
+          return;
+        }
+
+        if (typeof entry.target === 'string' && entry.target.trim() !== '' && docLanguage) {
+          normalizedEntries.push({
+            key: entry.key,
+            nodeId: entry.nodeId || '',
+            translations: { [docLanguage]: entry.target }
+          });
+        }
+      });
+
+      return normalizedEntries;
+    }
+
+    function mergeImportedTranslations(entries) {
+      if (!currentBundle || !Array.isArray(entries) || entries.length === 0) return;
+
+      const mergePayload = [];
+      entries.forEach(importEntry => {
+        const existingEntry = currentBundle.entries.find(item => item.key === importEntry.key);
+        if (!existingEntry) return;
+
+        existingEntry.translations = {
+          ...existingEntry.translations,
+          ...importEntry.translations
+        };
+
+        mergePayload.push({
+          key: importEntry.key,
+          nodeId: existingEntry.nodeId,
+          translations: importEntry.translations
+        });
+      });
+
+      if (mergePayload.length > 0) {
+        parent.postMessage({
+          pluginMessage: {
+            type: 'mergeImportedTranslations',
+            entries: mergePayload
+          }
+        }, '*');
+      }
+
+    }
+
+    function remapImportedLanguage(entries, fromCode, toCode) {
+      const sourceCode = sanitizeLanguageCode(fromCode);
+      const targetCode = sanitizeLanguageCode(toCode);
+      if (!sourceCode || !targetCode || sourceCode === targetCode || !Array.isArray(entries)) {
+        return entries;
+      }
+
+      return entries.map(entry => {
+        const nextTranslations = { ...entry.translations };
+        if (Object.prototype.hasOwnProperty.call(nextTranslations, sourceCode)) {
+          nextTranslations[targetCode] = nextTranslations[sourceCode];
+          delete nextTranslations[sourceCode];
+        }
+        return {
+          ...entry,
+          translations: nextTranslations
+        };
+      });
+    }
+
+    function filterEntriesMatchingBundle(entries) {
+      if (!currentBundle || !Array.isArray(entries)) return [];
+      const keys = new Set(currentBundle.entries.map(entry => entry.key));
+      return entries.filter(entry => keys.has(entry.key));
+    }
+
+    function normalizeImportValidation(baseValidation, totalEntries, matchedEntries) {
+      const safeValidation = baseValidation && typeof baseValidation === 'object' ? baseValidation : {};
+      const unmatchedFromSource = Number(safeValidation.unmatched || 0);
+      const unmatchedByBundle = Math.max(totalEntries - matchedEntries, 0);
+      return {
+        matched: matchedEntries,
+        unmatched: Math.max(unmatchedFromSource + unmatchedByBundle, 0),
+        empty: Number(safeValidation.empty ?? safeValidation.missing ?? 0),
+        inferredFromSource: Number(safeValidation.inferredFromSource || 0),
+        inferredFromSwappedKeySource: Number(safeValidation.inferredFromSwappedKeySource || 0),
+        recoveredFromKeySourceMatch: Number(safeValidation.recoveredFromKeySourceMatch || 0),
+        errors: Array.isArray(safeValidation.errors) ? safeValidation.errors : [],
+        warnings: Array.isArray(safeValidation.warnings) ? safeValidation.warnings : []
+      };
+    }
+
+    function processImportedPayload(payload) {
+      const normalizedEntries = normalizeImportedEntries(payload.entries || [], payload.metadata);
+      const matchedEntries = filterEntriesMatchingBundle(normalizedEntries);
+      const validation = normalizeImportValidation(payload.validation, normalizedEntries.length, matchedEntries.length);
+
+      parsedValidation = {
+        validation,
+        entries: matchedEntries
+      };
+
+      importContext = {
+        fileLanguages: getTranslationLanguages(normalizedEntries),
+        matchedEntries: matchedEntries.length,
+        allEntries: normalizedEntries,
+        metadata: payload.metadata || null
+      };
+
+      if (matchedEntries.length > 0) {
+        mergeImportedTranslations(matchedEntries);
+      }
+
+      updateImportUI({
+        validation,
+        entries: matchedEntries,
+        allEntries: normalizedEntries,
+        metadata: payload.metadata
+      });
+
+      const importApplyBtnEl = document.getElementById('importApplyBtn');
+      if (importApplyBtnEl) {
+        importApplyBtnEl.disabled = matchedEntries.length === 0;
+      }
+
+      if (matchedEntries.length > 0) {
+        showNotification(`Import ready. ${matchedEntries.length} keys matched current scan.`, 'success');
+      } else {
+        showNotification('Import loaded, but no matching keys were found in current scan.', 'info');
+      }
+    }
+
+    function renderSettingsLanguageList() {
+      const container = document.getElementById('settingsLanguageList');
+      if (!container) return;
+
+      container.innerHTML = userSettings.languages
+        .map(
+          lang => `
+            <div class="language-row">
+              <div class="language-code">${lang.code}</div>
+              <div class="language-name">${escapeHtml(lang.name)}</div>
+              <button type="button" class="secondary" style="padding: 4px 8px; font-size: 10px;" onclick="window.removeLanguageFromSettings('${lang.code}')">Remove</button>
+            </div>
+          `
+        )
+        .join('');
+    }
+
+    function renderAllLanguageSelectors() {
+      renderLanguageOptions(
+        document.getElementById('canvasLanguage'),
+        new Set([userSettings.activeLanguage]),
+        false
+      );
+      renderLanguageOptions(
+        document.getElementById('chatGPTTargetLanguage'),
+        new Set([userSettings.activeLanguage]),
+        false
+      );
+      syncImportLanguageSelectorFromSettings();
+    }
+
+    function requestPluginResize(sizeKey) {
+      const preset = PLUGIN_SIZE_OPTIONS[sizeKey] || PLUGIN_SIZE_OPTIONS.standard;
+      parent.postMessage({
+        pluginMessage: {
+          type: 'resizeUI',
+          width: preset.width,
+          height: preset.height
+        }
+      }, '*');
+    }
+
+    function persistUserSettings() {
+      parent.postMessage({
+        pluginMessage: {
+          type: 'saveUserSettings',
+          settings: userSettings
+        }
+      }, '*');
+    }
+
+    function applyUserSettings(nextSettings, options = {}) {
+      const { persist = true, resize = true } = options;
+      userSettings = sanitizeSettings(nextSettings);
+
+      const settingsPlacementModeEl = document.getElementById('settingsPlacementMode');
+      const importPlacementModeEl = document.getElementById('importPlacementMode');
+      const pluginSizeEl = document.getElementById('settingsPluginSize');
+      syncPlacementModeSelectValue(settingsPlacementModeEl, userSettings.placementMode);
+      syncPlacementModeSelectValue(importPlacementModeEl, userSettings.placementMode);
+      if (pluginSizeEl) pluginSizeEl.value = userSettings.pluginSize;
+      const forcedThemeReset = syncThemeControls({
+        enforcePremium: true,
+        persistOnEnforce: false,
+        notifyOnEnforce: false
+      });
+
+      renderSettingsLanguageList();
+      renderAllLanguageSelectors();
+      refreshQuickExportSummary();
+      const importPlacementModeLabelEl = document.getElementById('importPlacementModeLabel');
+      if (importPlacementModeLabelEl) {
+        importPlacementModeLabelEl.textContent = getPlacementModeLabel(userSettings.placementMode);
+      }
+      if (importContext && parsedValidation) {
+        updateImportUI({
+          validation: parsedValidation.validation || {},
+          entries: parsedValidation.entries || [],
+          allEntries: importContext.allEntries || [],
+          metadata: importContext.metadata
+        }, { syncLanguageState: false });
+      }
+
+      if (resize) {
+        requestPluginResize(userSettings.pluginSize);
+      }
+
+      if (persist || forcedThemeReset) {
+        persistUserSettings();
+      }
+    }
+
+    window.removeLanguageFromSettings = function(code) {
+      if (!userSettings) return;
+      if (userSettings.languages.length <= 1) {
+        showNotification('At least one language is required.', 'error');
+        return;
+      }
+
+      userSettings.languages = userSettings.languages.filter(lang => lang.code !== code);
+      applyUserSettings(userSettings, { persist: true, resize: false });
+      showNotification(`Language ${code} removed.`, 'info');
+    };
+
+    function addLanguageToSettings() {
+      if (!userSettings) return;
+
+      const codeInput = document.getElementById('newLanguageCode');
+      const nameInput = document.getElementById('newLanguageName');
+      if (!codeInput || !nameInput) return;
+
+      const code = sanitizeLanguageCode(codeInput.value);
+      const name = sanitizeLanguageName(nameInput.value, code);
+
+      if (!code || code.length < 2) {
+        showNotification('Enter a valid language code.', 'error');
+        return;
+      }
+
+      const exists = userSettings.languages.some(lang => lang.code === code);
+      if (exists) {
+        showNotification(`${code} already exists.`, 'error');
+        return;
+      }
+
+      userSettings.languages.push({ code, name });
+      applyUserSettings(userSettings, { persist: true, resize: false });
+      codeInput.value = '';
+      nameInput.value = '';
+      showNotification(`Language ${code} added.`, 'success');
+    }
+
+    function loadUserSettings() {
+      parent.postMessage({
+        pluginMessage: {
+          type: 'loadUserSettings'
+        }
+      }, '*');
+    }
+
+    function getCurrentScanOptions() {
+      return {
+        scope: document.getElementById('scanScope').value,
+        includeHidden: document.getElementById('includeHidden').checked,
+        includeLocked: document.getElementById('includeLocked').checked,
+        includeInstances: document.getElementById('includeInstances').checked,
+        deduplicate: document.getElementById('deduplicate').checked
+      };
+    }
+
+    function captureCanvasFilters() {
+      const searchInputEl = document.getElementById('canvasSearchInput');
+      const langEl = document.getElementById('canvasLanguage');
+      const pageEl = document.getElementById('canvasPageFilter');
+
+      return {
+        search: searchInputEl ? searchInputEl.value : '',
+        language: langEl ? langEl.value : getFallbackLanguageCode(),
+        page: pageEl ? pageEl.value : 'all'
+      };
+    }
+
+    function restoreCanvasFilters() {
+      if (!canvasFilterSnapshot) return;
+
+      const searchInputEl = document.getElementById('canvasSearchInput');
+      const langEl = document.getElementById('canvasLanguage');
+      const pageEl = document.getElementById('canvasPageFilter');
+
+      if (searchInputEl) {
+        searchInputEl.value = canvasFilterSnapshot.search;
+      }
+
+      if (langEl) {
+        const languageOptions = Array.from(langEl.options).map(option => option.value);
+        if (languageOptions.includes(canvasFilterSnapshot.language)) {
+          langEl.value = canvasFilterSnapshot.language;
+        }
+      }
+
+      if (pageEl) {
+        const pageOptions = Array.from(pageEl.options).map(option => option.value);
+        pageEl.value = pageOptions.includes(canvasFilterSnapshot.page) ? canvasFilterSnapshot.page : 'all';
+      }
+
+      canvasFilterSnapshot = null;
+      window.filterCanvasEntries();
+    }
+
+    // Toggle sections
+    document.querySelectorAll('.toggle-section').forEach(section => {
+      const header = section.querySelector('.toggle-header');
+      if (header) {
+        header.addEventListener('click', () => {
+          // If we want accordion behavior, uncomment below:
+          // document.querySelectorAll('.toggle-section').forEach(s => {
+          //   if (s !== section) s.classList.add('collapsed');
+          // });
+          section.classList.toggle('collapsed');
+        });
+      }
+    });
+
+    window.openSection = function(sectionId) {
+      const section = document.getElementById(sectionId);
+      if (!section) return;
+      section.classList.remove('collapsed');
+      if (typeof section.scrollIntoView === 'function') {
+        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    };
+
+    renderPlacementModeSelect(document.getElementById('settingsPlacementMode'), 'duplicateFrame');
+
+    const premiumToggleBtn = document.getElementById('premiumToggleBtn');
+    if (premiumToggleBtn) {
+      premiumToggleBtn.addEventListener('click', openPremiumModal);
+    }
+
+    const settingsToggleBtn = document.getElementById('settingsToggleBtn');
+    const settingsPanel = document.getElementById('settingsPanel');
+    if (settingsToggleBtn && settingsPanel) {
+      settingsToggleBtn.addEventListener('click', () => {
+        settingsPanel.classList.toggle('hidden');
+      });
+    }
+
+    const settingsPlacementModeEl = document.getElementById('settingsPlacementMode');
+    if (settingsPlacementModeEl) {
+      settingsPlacementModeEl.addEventListener('change', (event) => {
+        setPlacementMode(event.target.value, true);
+      });
+    }
+
+    const settingsPluginSizeEl = document.getElementById('settingsPluginSize');
+    if (settingsPluginSizeEl) {
+      settingsPluginSizeEl.addEventListener('change', (event) => {
+        if (!userSettings) return;
+        userSettings.pluginSize = event.target.value;
+        applyUserSettings(userSettings, { persist: true, resize: true });
+      });
+    }
+
+    const settingsThemeEl = document.getElementById('settingsTheme');
+    if (settingsThemeEl) {
+      settingsThemeEl.addEventListener('change', (event) => {
+        if (!userSettings) return;
+
+        const nextTheme = sanitizeTheme(event.target.value);
+        if (isPremiumTheme(nextTheme) && !isPremiumActive()) {
+          showNotification('Verify premium license to use premium themes.', 'info');
+          openPremiumModal();
+          syncThemeControls({
+            enforcePremium: true,
+            persistOnEnforce: false,
+            notifyOnEnforce: false
+          });
+          return;
+        }
+
+        userSettings.theme = nextTheme;
+        applyUserSettings(userSettings, { persist: true, resize: false });
+      });
+    }
+
+    const settingsThemeUnlockBtn = document.getElementById('settingsThemeUnlockBtn');
+    if (settingsThemeUnlockBtn) {
+      settingsThemeUnlockBtn.addEventListener('click', () => {
+        openPremiumModal();
+      });
+    }
+
+    const addLanguageBtn = document.getElementById('addLanguageBtn');
+    if (addLanguageBtn) {
+      addLanguageBtn.addEventListener('click', addLanguageToSettings);
+    }
+
+    const newLanguageCodeInput = document.getElementById('newLanguageCode');
+    const newLanguageNameInput = document.getElementById('newLanguageName');
+    if (newLanguageCodeInput && newLanguageNameInput) {
+      const handleLanguageEnter = (event) => {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          addLanguageToSettings();
+        }
+      };
+      newLanguageCodeInput.addEventListener('keydown', handleLanguageEnter);
+      newLanguageNameInput.addEventListener('keydown', handleLanguageEnter);
+    }
+
+    function bindSingleLanguageSelector(selectorId, onAfterChange) {
+      const selector = document.getElementById(selectorId);
+      if (!selector) return;
+
+      selector.addEventListener('change', (event) => {
+        const selectedCode = sanitizeLanguageCode(event.target.value);
+        setLanguageSelection(selectedCode, [...(userSettings?.selectedLanguages || []), selectedCode], true);
+        if (typeof onAfterChange === 'function') {
+          onAfterChange(selectedCode);
+        }
+      });
+    }
+
+    bindSingleLanguageSelector('canvasLanguage', () => {
+      if (currentBundle) {
+        window.filterCanvasEntries();
+      }
+    });
+    bindSingleLanguageSelector('chatGPTTargetLanguage');
+
+    applyUserSettings(createDefaultSettings(), { persist: false, resize: false });
+    setTimeout(loadUserSettings, 0);
+    
+    // Scan
+    window.scanText = function() {
+      const options = getCurrentScanOptions();
+      lastScanOptions = options;
+      
+      const scanBtn = document.getElementById('scanBtn');
+      scanBtn.disabled = true;
+      scanBtn.textContent = 'Scanning...';
+      
+      parent.postMessage({ pluginMessage: { type: 'scan', options } }, '*');
+    };
+    
+    // Update status
+    window.updateStatus = function(key, status) {
+      parent.postMessage({ pluginMessage: { type: 'updateStatus', key, status } }, '*');
+      
+      // Update UI immediately
+      if (currentBundle) {
+        const entry = currentBundle.entries.find(e => e.key === key);
+        if (entry) {
+          entry.status = status;
+          updateStats();
+          renderEntries();
+        }
+      }
+    };
+    
+    // Update stats
+    function updateStats() {
+      if (!currentBundle) return;
+
+      const totalCountEl = document.getElementById('totalCount');
+      const translateCountEl = document.getElementById('translateCount');
+      const dontTranslateCountEl = document.getElementById('dontTranslateCount');
+      const needsReviewCountEl = document.getElementById('needsReviewCount');
+
+      if (totalCountEl) totalCountEl.textContent = currentBundle.entries.length;
+      if (translateCountEl) translateCountEl.textContent =
+        currentBundle.entries.filter(e => e.status === 'translate').length;
+      if (dontTranslateCountEl) dontTranslateCountEl.textContent =
+        currentBundle.entries.filter(e => e.status === 'dont_translate').length;
+      if (needsReviewCountEl) needsReviewCountEl.textContent =
+        currentBundle.entries.filter(e => e.status === 'needs_review').length;
+    }
+    
+    // Filter entries
+    window.filterEntries = function() {
+      renderEntries();
+    };
+    
+    // Render entries
+    function renderEntries() {
+      if (!currentBundle) return;
+
+      const searchInput = document.getElementById('searchInput');
+      const list = document.getElementById('entryList');
+
+      if (!searchInput || !list) return;
+
+      const search = searchInput.value.toLowerCase();
+
+      const filtered = currentBundle.entries.filter(e => {
+        const text = (e.sourceText || e.text || '').toLowerCase();
+        const key = (e.key || '').toLowerCase();
+        const pageName = (e.pageName || '').toLowerCase();
+        return text.includes(search) || key.includes(search) || pageName.includes(search);
+      });
+
+      list.innerHTML = filtered.map(entry => {
+        const displayText = entry.sourceText || entry.text || '';
+        const pageName = entry.pageName || 'Unknown';
+        const path = entry.path || [];
+
+        return `
+          <div class="entry-item">
+            <div class="entry-header">
+              <span class="entry-key">${entry.key}</span>
+              <span class="entry-status ${entry.status}">${entry.status.replace('_', ' ')}</span>
+            </div>
+            <div class="entry-text">${escapeHtml(displayText)}</div>
+            <div class="entry-path">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>
+              ${pageName} › ${path.join(' › ')}
+            </div>
+            <div class="status-actions">
+              <button onclick="window.updateStatus('${entry.key}', 'translate')" class="secondary">Translate</button>
+              <button onclick="window.updateStatus('${entry.key}', 'dont_translate')" class="secondary">Skip</button>
+              <button onclick="window.updateStatus('${entry.key}', 'needs_review')" class="secondary">Review</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // Simplified Import Logic
+    const importDropZone = document.getElementById('importDropZone');
+    const importResult = document.getElementById('importResult');
+    const importResultContent = document.getElementById('importResultContent');
+
+    // Drag & Drop handlers
+    if (importDropZone) {
+      importDropZone.addEventListener('click', () => {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.baseURI = ''; 
+        input.accept = '.json,.txt,.md,.csv,text/*';
+        input.multiple = true;
+        input.onchange = (e) => handleFiles(e.target.files);
+        input.click();
+      });
+
+      importDropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        importDropZone.style.background = 'var(--surface-softer)';
+        importDropZone.style.borderColor = 'var(--border-focus)';
+      });
+
+      importDropZone.addEventListener('dragleave', (e) => {
+        e.preventDefault();
+        importDropZone.style.background = 'var(--control-bg-alt)';
+        importDropZone.style.borderColor = 'var(--border)';
+      });
+
+      importDropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        importDropZone.style.background = 'var(--control-bg-alt)';
+        importDropZone.style.borderColor = 'var(--border)';
+        if (e.dataTransfer.files.length) {
+          handleFiles(e.dataTransfer.files);
+        }
+      });
+    }
+
+    async function handleFiles(files) {
+      if (!files || files.length === 0) return;
+      
+      const contents = [];
+      let format = 'unknown';
+
+      // Simple auto-detection
+      const firstFile = files[0];
+      if (firstFile.name.endsWith('.json')) format = 'json';
+      else if (firstFile.name.endsWith('.txt')) format = 'txt';
+      else if (firstFile.name.endsWith('.md')) format = 'md';
+      else format = 'txt'; // Default to txt
+
+      for (const file of files) {
+        contents.push(await file.text());
+      }
+      
+      const fullContent = contents.join('\n');
+
+      // Process based on format
+      if (format === 'json') {
+        parent.postMessage({ pluginMessage: { type: 'importJson', data: fullContent } }, '*');
+      } else if (format === 'md') {
+        parent.postMessage({ pluginMessage: { type: 'importDoc', content: fullContent } }, '*');
+      } else {
+        // Default to TXT
+        parent.postMessage({ pluginMessage: { type: 'importTxt', data: fullContent } }, '*');
+      }
+    }
+
+    function prepareImportedEntriesForApply(entries) {
+      let nextEntries = Array.isArray(entries) ? entries : [];
+
+      const importSingleLanguageMap = document.getElementById('importSingleLanguageMap');
+      const detectedCodes = getOrderedLanguageCodes(
+        nextEntries.flatMap(entry => Object.keys(entry.translations || {}).map(sanitizeLanguageCode))
+      );
+
+      if (importSingleLanguageMap && detectedCodes.length === 1) {
+        const sourceCode = detectedCodes[0];
+        const targetCode = sanitizeLanguageCode(importSingleLanguageMap.value);
+        if (sourceCode && targetCode && sourceCode !== targetCode) {
+          nextEntries = remapImportedLanguage(nextEntries, sourceCode, targetCode);
+          parsedValidation.entries = nextEntries;
+          mergeImportedTranslations(nextEntries);
+          setLanguageSelection(targetCode, [...(userSettings?.selectedLanguages || []), targetCode], true);
+        }
+      }
+
+      return nextEntries;
+    }
+
+    function resolveAdvancedApplyLanguages(availableLanguages) {
+      const selector = document.getElementById('importLanguageSelector');
+      const selectedFromSelector = selector
+        ? Array.from(selector.selectedOptions).map(option => sanitizeLanguageCode(option.value))
+        : [];
+
+      const preferredCodes = selectedFromSelector.length > 0
+        ? selectedFromSelector
+        : (userSettings?.selectedLanguages || []).map(code => sanitizeLanguageCode(code));
+
+      const missingSelections = preferredCodes.filter(code => !availableLanguages.has(code));
+      if (missingSelections.length > 0) {
+        showNotification(`No imported text for: ${missingSelections.join(', ')}. They will be skipped.`, 'info', 4200);
+      }
+
+      return getOrderedLanguageCodes(preferredCodes.filter(code => availableLanguages.has(code)));
+    }
+
+    // Unified apply function with progressive disclosure:
+    // quick = apply all detected languages, advanced = apply selected languages.
+    window.applyImportedTranslations = function(applyStrategy = 'quick') {
+      if (!parsedValidation || !currentBundle) {
+        showNotification('Scan and import translations first.', 'error');
+        return;
+      }
+
+      let entries = parsedValidation.entries || [];
+      if (entries.length === 0) {
+        showNotification('No matched translations are ready to apply.', 'error');
+        return;
+      }
+
+      entries = prepareImportedEntriesForApply(entries);
+
+      const availableLanguageCodes = getOrderedLanguageCodes(getTranslationLanguages(entries));
+      const availableLanguages = new Set(availableLanguageCodes);
+
+      if (availableLanguages.size === 0) {
+        showNotification('No translations found to apply.', 'error');
+        return;
+      }
+
+      const applyMode = applyStrategy === 'advanced' ? 'advanced' : 'quick';
+      const languagesToApply = applyMode === 'advanced'
+        ? resolveAdvancedApplyLanguages(availableLanguages)
+        : availableLanguageCodes;
+      const placementMode = userSettings?.placementMode || 'duplicateFrame';
+
+      if (placementMode === 'inPlace' && languagesToApply.length > 1) {
+        showNotification(
+          'In-place mode can only keep one language at a time. Switch placement mode to Duplicate Frame or New Page for multi-language copies.',
+          'error',
+          5200
+        );
+        return;
+      }
+
+      if (languagesToApply.length === 0) {
+        showNotification(
+          applyMode === 'advanced'
+            ? 'No selected language exists in matched imported entries.'
+            : 'No imported language with text is available to apply.',
+          'error'
+        );
+        return;
+      }
+
+      parent.postMessage({
+        pluginMessage: {
+          type: 'applyMultiLanguage',
+          options: {
+            mode: placementMode,
+            selectedLanguages: languagesToApply
+          }
+        }
+      }, '*');
+    };
+
+    // Update UI when import parsed
+    function updateImportUI(msg, options = {}) {
+      if (!importResult || !importResultContent) return;
+      const shouldSyncLanguageState = options.syncLanguageState !== false;
+      
+      importResult.classList.remove('hidden');
+
+      const validation = msg.validation || {};
+      const matched = Number(validation.matched || 0);
+      const unmatched = Number(validation.unmatched || 0);
+      const empty = Number(validation.empty || 0);
+      const inferredFromSource = Number(validation.inferredFromSource || 0);
+      const inferredFromSwappedKeySource = Number(validation.inferredFromSwappedKeySource || 0);
+      const recoveredFromKeySourceMatch = Number(validation.recoveredFromKeySourceMatch || 0);
+      const allEntries = Array.isArray(msg.allEntries)
+        ? msg.allEntries
+        : normalizeImportedEntries(msg.entries || [], msg.metadata);
+      const matchedEntries = Array.isArray(msg.entries) ? msg.entries : filterEntriesMatchingBundle(allEntries);
+
+      const fileLanguages = getOrderedLanguageCodes(getTranslationLanguages(allEntries));
+      const availableLanguages = getOrderedLanguageCodes(getTranslationLanguages(matchedEntries));
+      const fileLanguageSet = new Set(fileLanguages);
+      const availableLanguageSet = new Set(availableLanguages);
+      const missingFromSettings = fileLanguages.filter(code =>
+        !userSettings.languages.some(lang => lang.code === code)
+      );
+
+      const defaultSelection = userSettings.selectedLanguages
+        .filter(code => availableLanguageSet.has(code));
+      const resolvedSelection = defaultSelection.length > 0
+        ? [...defaultSelection]
+        : (availableLanguages.length > 0 ? [...availableLanguages] : [userSettings.activeLanguage]);
+      const resolvedActive = resolvedSelection.includes(userSettings.activeLanguage)
+        ? userSettings.activeLanguage
+        : (resolvedSelection[0] || userSettings.activeLanguage);
+      const shouldSyncSelection = (
+        resolvedActive !== userSettings.activeLanguage ||
+        resolvedSelection.join(',') !== userSettings.selectedLanguages.join(',')
+      );
+
+      const isSingleLanguageImport = fileLanguages.length === 1;
+      const singleLanguageCode = isSingleLanguageImport ? fileLanguages[0] : '';
+      const singleLanguageNeedsMapping = isSingleLanguageImport &&
+        !userSettings.languages.some(lang => lang.code === singleLanguageCode);
+
+      const activeLanguageOptions = userSettings.languages
+        .map(lang => {
+          const selectedCode = shouldSyncSelection ? resolvedActive : userSettings.activeLanguage;
+          return `<option value="${lang.code}" ${lang.code === selectedCode ? 'selected' : ''}>${getLanguageDisplayLabel(lang.code)}</option>`;
+        })
+        .join('');
+
+      const languageOptions = userSettings.languages
+        .map(lang => {
+          const isAvailable = availableLanguageSet.has(lang.code);
+          const isInFile = fileLanguageSet.has(lang.code);
+          const isSelected = (
+            shouldSyncSelection
+              ? resolvedSelection.includes(lang.code)
+              : userSettings.selectedLanguages.includes(lang.code)
+          );
+          const suffix = isAvailable
+            ? ''
+            : (isInFile ? ' (no matched keys yet)' : ' (not in import)');
+          return `<option value="${lang.code}" ${isSelected ? 'selected' : ''}>${getLanguageDisplayLabel(lang.code)}${suffix}</option>`;
+        })
+        .join('');
+
+      const errorCount = Array.isArray(validation.errors) ? validation.errors.length : 0;
+      const quickLanguageLabels = availableLanguages.map(code => getLanguageDisplayLabel(code));
+      const quickLanguagePills = quickLanguageLabels.length > 0
+        ? `<div class="language-pill-list">${quickLanguageLabels.map(label => `<span class="language-pill">${label}</span>`).join('')}</div>`
+        : '<div class="selector-summary">No translated language columns detected in matched keys.</div>';
+      const quickPlacementLabel = getPlacementModeLabel(userSettings?.placementMode || 'duplicateFrame');
+      const multiLanguageInPlaceWarning =
+        (userSettings?.placementMode === 'inPlace' && availableLanguages.length > 1)
+          ? `<div class="selector-summary" style="color: #b45309;">Current placement mode is In-place. Multi-language apply needs Duplicate Frame or New Page to keep separate copies.</div>`
+          : '';
+
+      let html = `<div style="display: flex; gap: 12px; align-items: center;">`;
+      html += `<span style="color: ${matched > 0 ? '#10b981' : '#64748b'}; font-weight: 600;">${matched} matched</span>`;
+      html += `<span style="color: #64748b;">${unmatched} unmatched</span>`;
+      if (empty > 0) {
+        html += `<span style="color: #f59e0b;">${empty} empty</span>`;
+      }
+      html += `</div>`;
+      if (errorCount > 0) {
+        html += `<div style="margin-top: 8px; font-size: 10px; color: #ef4444;">${errorCount} parsing errors found</div>`;
+      }
+      if (inferredFromSource > 0) {
+        const rowLabel = inferredFromSource === 1 ? 'row was' : 'rows were';
+        html += `<div style="margin-top: 6px; font-size: 10px; color: #2563eb;">${inferredFromSource} ${rowLabel} inferred from edited SOURCE text (target column was empty).</div>`;
+      }
+      if (inferredFromSwappedKeySource > 0) {
+        const rowLabel = inferredFromSwappedKeySource === 1 ? 'row was' : 'rows were';
+        html += `<div style="margin-top: 6px; font-size: 10px; color: #2563eb;">${inferredFromSwappedKeySource} ${rowLabel} recovered from KEY/SOURCE swap (first value treated as translation).</div>`;
+      }
+      if (recoveredFromKeySourceMatch > 0) {
+        const rowLabel = recoveredFromKeySourceMatch === 1 ? 'row was' : 'rows were';
+        html += `<div style="margin-top: 6px; font-size: 10px; color: #2563eb;">${recoveredFromKeySourceMatch} ${rowLabel} remapped by SOURCE match because KEY differed from current scan.</div>`;
+      }
+      if (unmatched > 0) {
+        const keyLabel = unmatched === 1 ? 'key is' : 'keys are';
+        html += `<div style="margin-top: 6px; font-size: 10px; color: #b45309;">${unmatched} ${keyLabel} not in the current scan (rescan if your design changed).</div>`;
+      }
+      if (empty > 0) {
+        const rowLabel = empty === 1 ? 'row has' : 'rows have';
+        html += `<div style="margin-top: 6px; font-size: 10px; color: #64748b;">${empty} ${rowLabel} no translated text yet and will be ignored until filled.</div>`;
+      }
+
+      html += `
+        <div class="quick-flow-card" style="margin-top: 12px;">
+          <div class="mode-summary">Quick Apply</div>
+          <div class="selector-summary">
+            Applies ${matched} matched ${matched === 1 ? 'key' : 'keys'} across
+            ${availableLanguages.length} detected ${availableLanguages.length === 1 ? 'language' : 'languages'} in one step.
+          </div>
+          ${quickLanguagePills}
+          <div class="selector-summary">Placement mode: ${quickPlacementLabel}</div>
+          ${multiLanguageInPlaceWarning}
+        </div>
+        <details class="advanced-panel" id="importAdvancedPanel">
+          <summary>Advanced controls</summary>
+          <div class="advanced-panel-body">
+            <div class="selector-grid">
+              <div class="selector-card">
+                <label>Active Language</label>
+                <select id="importActiveLanguage">
+                  ${activeLanguageOptions}
+                </select>
+                <div class="selector-summary">Synced with canvas and AI language selection.</div>
+              </div>
+              <div class="selector-card">
+                <label>Target Languages</label>
+                <select id="importLanguageSelector" multiple size="5">
+                  ${languageOptions}
+                </select>
+                <div class="selector-summary">Choose any target languages. Languages without imported text are skipped.</div>
+              </div>
+            </div>
+            <div class="selector-grid" style="margin-top: 10px;">
+              <div class="selector-card">
+                <label>Import Type</label>
+                <div class="mode-summary">${isSingleLanguageImport ? 'Single language file' : 'Multi-language file'}${fileLanguages.length > 0 ? ` (${fileLanguages.join(', ')})` : ''}</div>
+                <div class="selector-summary">${isSingleLanguageImport ? 'One language detected. Confirm where to apply it.' : 'Multiple languages detected. Choose targets from matched keys.'}</div>
+                ${missingFromSettings.length > 0 ? `<div class="selector-summary">Not in settings: ${missingFromSettings.join(', ')}. Add them in Settings or map below.</div>` : ''}
+                ${singleLanguageNeedsMapping ? `
+                  <div style="margin-top: 8px;">
+                    <label>Map Imported Language (${singleLanguageCode})</label>
+                    <select id="importSingleLanguageMap">
+                      ${activeLanguageOptions}
+                    </select>
+                    <div class="selector-summary">Use this when file language code differs from your settings code.</div>
+                  </div>
+                ` : ''}
+                ${missingFromSettings.length > 0 ? `<button type="button" class="secondary" id="importOpenSettingsBtn" style="margin-top: 8px;">Manage Languages</button>` : ''}
+              </div>
+              <div class="selector-card">
+                <label>Placement Mode</label>
+                <select id="importPlacementMode"></select>
+                <div id="importPlacementModeLabel" class="selector-summary">${getPlacementModeLabel(userSettings?.placementMode || 'duplicateFrame')}</div>
+                <div class="selector-summary">Select where translations should be applied: overwrite, clone, or new page.</div>
+              </div>
+            </div>
+            <div class="button-group" style="margin-top: 10px;">
+              <button type="button" class="secondary" id="importApplyAdvancedBtn" style="flex: 1;">
+                Apply Selected Languages
+              </button>
+            </div>
+          </div>
+        </details>
+      `;
+
+      importResultContent.innerHTML = html;
+
+      const importApplyBtnEl = document.getElementById('importApplyBtn');
+      if (importApplyBtnEl) {
+        const canQuickApply = matched > 0 && availableLanguages.length > 0;
+        importApplyBtnEl.disabled = !canQuickApply;
+        importApplyBtnEl.textContent = canQuickApply
+          ? `Apply All ${availableLanguages.length} Imported ${availableLanguages.length === 1 ? 'Language' : 'Languages'}`
+          : 'No Matched Languages';
+      }
+
+      const importQuickSummaryEl = document.getElementById('importQuickSummary');
+      if (importQuickSummaryEl) {
+        if (matched > 0 && availableLanguages.length > 0) {
+          importQuickSummaryEl.textContent = `Quick apply updates ${matched} matched ${matched === 1 ? 'key' : 'keys'} using ${availableLanguages.join(', ')} with "${quickPlacementLabel}".`;
+        } else if (matched > 0) {
+          importQuickSummaryEl.textContent = 'Matched keys found, but there is no translated language column with text.';
+        } else {
+          importQuickSummaryEl.textContent = 'No matched keys found. Scan again or check your import format.';
+        }
+      }
+
+      const importPlacementMode = document.getElementById('importPlacementMode');
+      if (importPlacementMode) {
+        renderPlacementModeSelect(importPlacementMode, userSettings?.placementMode || 'duplicateFrame');
+      }
+
+      const importActiveLanguage = document.getElementById('importActiveLanguage');
+      if (importActiveLanguage) {
+        importActiveLanguage.addEventListener('change', (event) => {
+          const selectedCode = sanitizeLanguageCode(event.target.value);
+          setLanguageSelection(selectedCode, [...(userSettings?.selectedLanguages || []), selectedCode], true);
+        });
+      }
+
+      const importLanguageSelector = document.getElementById('importLanguageSelector');
+      if (importLanguageSelector) {
+        importLanguageSelector.addEventListener('change', () => {
+          const selectedCodes = Array.from(importLanguageSelector.selectedOptions)
+            .map(option => sanitizeLanguageCode(option.value));
+
+          if (selectedCodes.length === 0) {
+            showNotification('Select at least one imported language.', 'error');
+            syncImportLanguageSelectorFromSettings();
+            return;
+          }
+
+          const active = selectedCodes.includes(userSettings.activeLanguage)
+            ? userSettings.activeLanguage
+            : selectedCodes[0];
+          setLanguageSelection(active, selectedCodes, true);
+        });
+      }
+
+      if (importPlacementMode) {
+        importPlacementMode.addEventListener('change', (event) => {
+          setPlacementMode(event.target.value, true);
+        });
+      }
+
+      const importSingleLanguageMap = document.getElementById('importSingleLanguageMap');
+      if (importSingleLanguageMap) {
+        importSingleLanguageMap.addEventListener('change', (event) => {
+          const selectedCode = sanitizeLanguageCode(event.target.value);
+          setLanguageSelection(selectedCode, [...(userSettings?.selectedLanguages || []), selectedCode], true);
+        });
+      }
+
+      const importOpenSettingsBtn = document.getElementById('importOpenSettingsBtn');
+      if (importOpenSettingsBtn && settingsPanel) {
+        importOpenSettingsBtn.addEventListener('click', () => {
+          settingsPanel.classList.remove('hidden');
+        });
+      }
+
+      const importApplyAdvancedBtn = document.getElementById('importApplyAdvancedBtn');
+      if (importApplyAdvancedBtn) {
+        importApplyAdvancedBtn.disabled = matched === 0 || availableLanguages.length === 0;
+        importApplyAdvancedBtn.addEventListener('click', () => {
+          window.applyImportedTranslations('advanced');
+        });
+      }
+
+      if (shouldSyncSelection && shouldSyncLanguageState) {
+        setLanguageSelection(resolvedActive, resolvedSelection, true);
+      }
+    }
+
+    // Download helper
+    function downloadFile(data, filename, type) {
+      const blob = new Blob([data], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+    
+    // Message handler
+    window.onmessage = (event) => {
+      try {
+        const msg = event.data.pluginMessage;
+        if (!msg) {
+          return;
+        }
+        
+        console.log('Received message:', msg.type);
+        
+        switch (msg.type) {
+          case 'scanComplete':
+            currentBundle = msg.bundle;
+            const scanBtnEl = document.getElementById('scanBtn');
+            if (scanBtnEl) {
+              scanBtnEl.disabled = false;
+              scanBtnEl.textContent = 'Scan Now';
+            }
+
+            const emptyStateEl = document.getElementById('emptyState');
+            const statsContainerEl = document.getElementById('statsContainer');
+            if (emptyStateEl) emptyStateEl.classList.add('hidden');
+            if (statsContainerEl) statsContainerEl.classList.remove('hidden');
+            
+            updateStats();
+            renderEntries();
+
+            // Enable ChatGPT button
+            const sendToChatGPTBtnEl = document.getElementById('sendToChatGPTBtn');
+            if (sendToChatGPTBtnEl) sendToChatGPTBtnEl.disabled = false;
+            const sendToChatGPTMultiBtnEl = document.getElementById('sendToChatGPTMultiBtn');
+            if (sendToChatGPTMultiBtnEl) sendToChatGPTMultiBtnEl.disabled = false;
+
+            // Populate page filter dropdown
+            const pages = [...new Set(currentBundle.entries.map(e => e.pageName))];
+            const pageFilter = document.getElementById('canvasPageFilter');
+            if (pageFilter) {
+              pageFilter.innerHTML = '<option value="all">All Pages</option>' +
+                pages.map(p => `<option value="${p}">${p}</option>`).join('');
+            }
+
+            if (canvasFilterSnapshot) {
+              restoreCanvasFilters();
+            } else {
+              renderCanvasEntries(currentBundle.entries);
+            }
+            break;
+            
+          case 'exportReady':
+            downloadFile(msg.data, msg.filename, 
+              msg.format === 'json' ? 'application/json' : 
+              msg.format === 'txt' ? 'text/plain' : 'text/markdown');
+            break;
+            
+          case 'docParsed':
+            processImportedPayload({
+              entries: msg.entries || [],
+              metadata: msg.metadata,
+              validation: {
+                unmatched: msg.validation?.unmatched || 0,
+                empty: msg.validation?.missing || 0,
+                errors: msg.validation?.errors || []
+              }
+            });
+            break;
+            
+          case 'txtParsed':
+            processImportedPayload({
+              entries: msg.entries || [],
+              metadata: msg.metadata,
+              validation: msg.validation || {}
+            });
+            break;
+            
+          case 'importParsed':
+            processImportedPayload({
+              entries: Array.isArray(msg.entries)
+                ? msg.entries
+                : (Array.isArray(msg.bundle?.entries) ? msg.bundle.entries : []),
+              metadata: msg.metadata,
+              validation: msg.validation || {}
+            });
+            break;
+            
+          case 'importError':
+            showNotification('Import error: ' + msg.error, 'error', 4200);
+            break;
+
+          case 'userSettingsLoaded':
+            if (msg.settings) {
+              applyUserSettings(msg.settings, { persist: false, resize: true });
+            }
+            break;
+
+          case 'premiumStatus':
+            updatePremiumModalFromStatus(msg.status);
+            break;
+
+          case 'premiumCheckResult':
+            handlePremiumCheckResult(msg.result);
+            break;
+            
+          case 'applyComplete':
+            if (msg.errors && msg.errors.length > 0) {
+              console.error('Apply errors:', msg.errors);
+            }
+
+            const appliedCount = msg.applied || 0;
+            const failedCount = msg.failed || 0;
+            if (failedCount > 0) {
+              showNotification(`Applied ${appliedCount}. Skipped ${failedCount}.`, 'info');
+            } else {
+              showNotification(`Applied ${appliedCount} translation updates.`, 'success');
+            }
+
+            if (pendingCanvasRescan) {
+              pendingCanvasRescan = false;
+              const options = lastScanOptions || getCurrentScanOptions();
+              lastScanOptions = options;
+
+              const refreshBtnEl = document.getElementById('scanBtn');
+              if (refreshBtnEl) {
+                refreshBtnEl.disabled = true;
+                refreshBtnEl.textContent = 'Refreshing...';
+              }
+
+              parent.postMessage({ pluginMessage: { type: 'scan', options } }, '*');
+            }
+            break;
+
+          case 'chatGPTReady':
+            // Open ChatGPT in new tab
+            window.open(msg.url, '_blank');
+            const chatGPTStatus = document.getElementById('chatGPTStatus');
+            if (chatGPTStatus) {
+              const targetLanguages = Array.isArray(msg.targetLanguages) ? msg.targetLanguages : [];
+              const languageSummary = targetLanguages.length > 0 ? targetLanguages.join(', ') : 'selected language';
+              const columnSummary = targetLanguages.length > 1
+                ? `Fill ${targetLanguages.join(', ')} columns`
+                : `Fill ${languageSummary} column`;
+              chatGPTStatus.style.display = 'block';
+              chatGPTStatus.innerHTML = `ChatGPT opened with ${msg.entryCount} entries for ${languageSummary}.<br>Prompt uses the same TXT payload as Export TXT. ${columnSummary} and import TXT back.`;
+            }
+            break;
+
+          case 'chatGPTClipboard':
+            // Copy to clipboard and open ChatGPT
+            navigator.clipboard.writeText(msg.prompt).then(() => {
+              window.open('https://chatgpt.com', '_blank');
+              const chatGPTStatus = document.getElementById('chatGPTStatus');
+              if (chatGPTStatus) {
+                const targetLanguages = Array.isArray(msg.targetLanguages) ? msg.targetLanguages : [];
+                const languageSummary = targetLanguages.length > 0 ? targetLanguages.join(', ') : 'selected language';
+                const columnSummary = targetLanguages.length > 1
+                  ? `Fill ${targetLanguages.join(', ')} columns`
+                  : `Fill ${languageSummary} column`;
+                chatGPTStatus.style.display = 'block';
+                chatGPTStatus.innerHTML = `${msg.message}<br>Prompt uses the same TXT payload as Export TXT for ${languageSummary}. ${columnSummary} and import TXT back.`;
+              }
+            });
+            break;
+
+          case 'canvasDraftsLoaded':
+            // Canvas drafts loaded from persistent storage
+            console.log('Received canvas drafts from storage:', msg.drafts?.length || 0);
+            if (msg.drafts && Array.isArray(msg.drafts)) {
+              canvasDrafts = new Map(msg.drafts);
+              updateCanvasDraftStatus();
+              if (currentBundle) {
+                renderCanvasEntries(currentBundle.entries);
+              }
+            }
+            break;
+
+          case 'canvasDraftsCleared':
+            // Canvas drafts cleared from persistent storage
+            console.log('Canvas drafts cleared from storage');
+            canvasDrafts.clear();
+            updateCanvasDraftStatus();
+            if (currentBundle) {
+              renderCanvasEntries(currentBundle.entries);
+            }
+            break;
+
+          case 'chatGPTError':
+            showNotification('ChatGPT Error: ' + msg.error, 'error', 4200);
+            break;
+
+          case 'highlightSuccess':
+            console.log('Node highlighted:', msg.nodeId);
+            break;
+
+          case 'highlightError':
+            showNotification('Highlight Error: ' + msg.error, 'error', 4200);
+            break;
+
+          default:
+            console.warn('Unknown message type:', msg.type);
+            break;
+        }
+      } catch (error) {
+        console.error('UI message handler error:', error);
+        showNotification('An error occurred. Please try again.', 'error');
+      }
+    };
+
+    // Canvas Editor State
+    let canvasDrafts = new Map(); // key -> draft translation
+    let canvasAutoSaveInterval = null;
+    let expandedInstances = new Set(); // key -> boolean
+
+    // Toggle instances list
+    window.toggleInstances = function(key, event) {
+      if (event) event.stopPropagation();
+      if (expandedInstances.has(key)) expandedInstances.delete(key);
+      else expandedInstances.add(key);
+      renderCanvasEntries(currentBundle.entries); // Re-render to show/hide
+    };
+
+    // Detach instance
+    window.detachInstance = function(key, targetNodeId) {
+      if (!currentBundle) return;
+      
+      const originalEntryIndex = currentBundle.entries.findIndex(e => e.key === key);
+      if (originalEntryIndex === -1) return;
+      
+      const originalEntry = currentBundle.entries[originalEntryIndex];
+      
+      // Find the instance
+      const instanceIndex = originalEntry.instances?.findIndex(i => i.nodeId === targetNodeId);
+      if (instanceIndex === undefined || instanceIndex === -1) return;
+      
+      // Remove from original
+      const instance = originalEntry.instances[instanceIndex];
+      originalEntry.instances.splice(instanceIndex, 1);
+      if (originalEntry.nodeIds) {
+        originalEntry.nodeIds = originalEntry.nodeIds.filter(id => id !== targetNodeId);
+      }
+      originalEntry.occurrences--;
+      
+      // Create new entry
+      const suffix = targetNodeId.replace(/[^a-zA-Z0-9]/g, '');
+      const newKey = `${key}_detached_${suffix.slice(-4)}`;
+      
+      // Clone original but update specifics
+      const newEntry = JSON.parse(JSON.stringify(originalEntry)); // Deep clone
+      newEntry.key = newKey;
+      newEntry.nodeId = targetNodeId;
+      newEntry.nodeIds = [targetNodeId];
+      newEntry.instances = [instance];
+      newEntry.occurrences = 1;
+      newEntry.translations = {}; // Clear translations? Or keep them? Let's clear to avoid confusion.
+      
+      // Add new entry
+      currentBundle.entries.splice(originalEntryIndex + 1, 0, newEntry);
+      
+      // Update drafts if needed (we cleared translations above)
+      
+      // Update UI
+      renderCanvasEntries(currentBundle.entries);
+      
+      // Visual feedback
+      console.log('Detached instance', newKey);
+    };
+
+    // Start auto-save for canvas drafts
+    function startCanvasAutoSave() {
+      if (canvasAutoSaveInterval) return;
+
+      canvasAutoSaveInterval = setInterval(() => {
+        if (canvasDrafts.size > 0) {
+          // Send drafts to main thread for persistent storage (localStorage is disabled in Figma sandbox)
+          parent.postMessage({
+            pluginMessage: {
+              type: 'saveCanvasDrafts',
+              drafts: Array.from(canvasDrafts.entries())
+            }
+          }, '*');
+          updateCanvasDraftStatus();
+        }
+      }, 3000);
+    }
+
+    // Listens for storage loading
+    window.addEventListener('load', () => {
+      startCanvasAutoSave();
+    });
+
+    // Update canvas draft status display
+    function updateCanvasDraftStatus() {
+      const statusEl = document.getElementById('canvasDraftStatus');
+      let count = 0;
+      canvasDrafts.forEach(langs => {
+        count += Object.keys(langs).length;
+      });
+      
+      if (statusEl) {
+        statusEl.textContent = `Auto-saved drafts: ${count} translations`;
+      }
+
+      // Enable/disable apply button
+      const canvasApplyBtnEl = document.getElementById('canvasApplyBtn');
+      if (canvasApplyBtnEl) {
+        canvasApplyBtnEl.disabled = count === 0;
+      }
+    }
+
+    // Filter canvas entries
+    window.filterCanvasEntries = function() {
+      if (!currentBundle) return;
+
+      const canvasSearchInputEl = document.getElementById('canvasSearchInput');
+      const canvasLanguageEl = document.getElementById('canvasLanguage');
+      const canvasPageFilterEl = document.getElementById('canvasPageFilter');
+
+      const searchTerm = canvasSearchInputEl ? canvasSearchInputEl.value.toLowerCase() : '';
+      const selectedLang = canvasLanguageEl ? canvasLanguageEl.value : getFallbackLanguageCode();
+      const pageFilter = canvasPageFilterEl ? canvasPageFilterEl.value : 'all';
+
+      let filtered = currentBundle.entries;
+
+      // Search filter
+      if (searchTerm) {
+        filtered = filtered.filter(e => {
+          const entryDrafts = canvasDrafts.get(e.key) || {};
+          const draftText = String(entryDrafts[selectedLang] || '').toLowerCase();
+          const importedText = String(e.translations?.[selectedLang] || '').toLowerCase();
+          const sourceText = String(e.sourceText || e.text || '').toLowerCase();
+          const effectiveText = draftText || importedText || sourceText;
+          return (
+            e.key.toLowerCase().includes(searchTerm) ||
+            effectiveText.includes(searchTerm) ||
+            String(e.pageName || '').toLowerCase().includes(searchTerm) ||
+            e.path.join(' ').toLowerCase().includes(searchTerm)
+          );
+        });
+      }
+
+      // Page filter
+      if (pageFilter !== 'all') {
+        filtered = filtered.filter(e => e.pageName === pageFilter);
+      }
+
+      renderCanvasEntries(filtered, selectedLang);
+    };
+
+    // Render canvas entries
+    function renderCanvasEntries(entries, selectedLang = getFallbackLanguageCode()) {
+      const container = document.getElementById('canvasEntryList');
+      const emptyState = document.getElementById('canvasEmptyState');
+
+      if (entries.length === 0) {
+        if (container) container.innerHTML = '';
+        if (emptyState) emptyState.classList.remove('hidden');
+        return;
+      }
+
+      if (emptyState) emptyState.classList.add('hidden');
+      if (container) {
+        container.innerHTML = entries.map(entry => {
+          const entryDrafts = canvasDrafts.get(entry.key) || {};
+          const draft = entryDrafts[selectedLang] || '';
+          const hasDraft = draft !== '';
+          const source = entry.sourceText || entry.text || '';
+
+          const isExpanded = expandedInstances.has(entry.key);
+          const hasMultiple = entry.instances && entry.instances.length > 1;
+
+          return `
+            <div class="entry-item canvas-entry" data-key="${entry.key}">
+              <div class="entry-header">
+                <div style="display: flex; align-items: center;">
+                  <span class="entry-key">${entry.key}</span>
+                  ${hasMultiple ? 
+                    `<span class="badge-instances" onclick="window.toggleInstances('${entry.key}', event)">
+                       ${entry.instances.length} locations ${isExpanded ? 'Hide' : 'Show'}
+                     </span>` : 
+                    ''}
+                </div>
+                <span class="entry-status ${entry.status}">${entry.status.replace('_', ' ')}</span>
+              </div>
+              
+              <!-- Instances List -->
+              ${isExpanded && hasMultiple ? `
+                <div class="instances-list">
+                  ${entry.instances.map(inst => `
+                    <div class="instance-item">
+                      <div class="instance-info">
+                        <span class="instance-page">${escapeHtml(inst.pageName)}</span>
+                        <span class="instance-path">${escapeHtml(inst.path.join(' › ') || 'Root')}</span>
+                      </div>
+                      <div class="instance-actions">
+                        <button class="find-btn" onclick="window.highlightNode('${inst.nodeId}')" title="Show in Figma">
+                          Find
+                        </button>
+                        <button class="detach-btn" onclick="window.detachInstance('${entry.key}', '${inst.nodeId}')">
+                          Detach
+                        </button>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
+
+              <div class="canvas-grid">
+                <div class="canvas-col">
+                  <label>Source (Figma)</label>
+                  <div class="canvas-source-box">${escapeHtml(source)}</div>
+                </div>
+                <div class="canvas-col">
+                  <label>Translation (${selectedLang})</label>
+                  <textarea
+                    class="canvas-translation-input ${hasDraft ? 'has-draft' : ''}"
+                    data-key="${entry.key}"
+                    data-lang="${selectedLang}"
+                    placeholder="Enter ${selectedLang} translation..."
+                    oninput="window.updateCanvasDraft('${entry.key}', '${selectedLang}', this.value)"
+                  >${escapeHtml(draft)}</textarea>
+                </div>
+              </div>
+              <div class="entry-path">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>
+                ${entry.pageName} › ${entry.path.join(' › ')}
+              </div>
+              <div class="canvas-actions">
+                <button onclick="window.copySourceToCanvas('${entry.key}', '${selectedLang}')" class="secondary">Copy Source</button>
+                <button onclick="window.highlightNode('${entry.nodeId}')" class="secondary">Show in Figma</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+
+    // Quick TXT Export
+    window.handleQuickTxtExport = function() {
+      if (!currentBundle) {
+        showNotification('Scan for text first, then export.', 'error');
+        return;
+      }
+
+      const targetLanguages = getQuickExportLanguages();
+      parent.postMessage({
+        pluginMessage: {
+          type: 'exportTxt',
+          options: {
+            targetLanguages,
+            includeExistingTranslations: true
+          }
+        }
+      }, '*');
+    };
+
+    // Unified Export Handler
+    window.handleUnifiedExport = function() {
+      if (!currentBundle) {
+        showNotification('Scan for text first, then export.', 'error');
+        return;
+      }
+
+      const formatEl = document.getElementById('exportFormat');
+      const format = formatEl ? formatEl.value : 'txt';
+      
+      let type = 'exportTxt';
+      if (format === 'json') type = 'exportJson';
+      else if (format === 'flat_json') type = 'exportFlatJson';
+      else if (format === 'md') type = 'exportMarkdown';
+
+      if (type === 'exportTxt') {
+        parent.postMessage({
+          pluginMessage: {
+            type,
+            options: {
+              targetLanguages: getQuickExportLanguages(),
+              includeExistingTranslations: true
+            }
+          }
+        }, '*');
+        return;
+      }
+
+      parent.postMessage({ pluginMessage: { type } }, '*');
+    };
+
+    // Update canvas draft with immediate UI feedback
+    window.updateCanvasDraft = function(key, lang, value) {
+      if (!canvasDrafts.has(key)) {
+        canvasDrafts.set(key, {});
+      }
+      
+      const langs = canvasDrafts.get(key);
+      const hasValue = value.trim().length > 0;
+      
+      if (hasValue) {
+        langs[lang] = value;
+      } else {
+        delete langs[lang];
+        if (Object.keys(langs).length === 0) {
+          canvasDrafts.delete(key);
+        }
+      }
+
+      // Visual feedback
+      const inputEl = document.querySelector(`.canvas-translation-input[data-key="${key}"][data-lang="${lang}"]`);
+      if (inputEl) {
+        if (hasValue) inputEl.classList.add('has-draft');
+        else inputEl.classList.remove('has-draft');
+      }
+
+      // Update status immediately
+      updateCanvasDraftStatus();
+    };
+
+    // Copy source to canvas
+    window.copySourceToCanvas = function(key, lang) {
+      const entry = currentBundle.entries.find(e => e.key === key);
+      if (entry) {
+        window.updateCanvasDraft(key, lang, entry.sourceText || entry.text || '');
+        const canvasLanguageEl = document.getElementById('canvasLanguage');
+        renderCanvasEntries(currentBundle.entries, canvasLanguageEl ? canvasLanguageEl.value : getFallbackLanguageCode());
+      }
+    };
+
+    // Highlight node in Figma
+    window.highlightNode = function(nodeId) {
+      parent.postMessage({
+        pluginMessage: {
+          type: 'highlightNode',
+          nodeId
+        }
+      }, '*');
+    };
+
+    // Apply canvas changes to Figma
+    window.applyCanvasChanges = function() {
+      if (canvasDrafts.size === 0) {
+        showNotification('No translations to apply. Enter translations in Canvas Editor first.', 'error');
+        return;
+      }
+
+      const entries = [];
+      const keys = Array.from(canvasDrafts.keys());
+      for (const key of keys) {
+        const translations = canvasDrafts.get(key);
+        const entry = currentBundle.entries.find(e => e.key === key);
+        if (entry) {
+          entries.push({
+            key,
+            nodeId: entry.nodeId,
+            nodeIds: entry.nodeIds, // Pass all instance IDs
+            translations
+          });
+        }
+      }
+
+      if (entries.length === 0) {
+        showNotification('No valid entries to apply.', 'error');
+        return;
+      }
+
+      const mode = 'inPlace';
+
+      pendingCanvasRescan = true;
+      canvasFilterSnapshot = captureCanvasFilters();
+      
+      parent.postMessage({
+        pluginMessage: {
+          type: 'applyTranslations',
+          entries,
+          mode
+        }
+      }, '*');
+
+      // Clear drafts after apply
+      canvasDrafts.clear();
+      updateCanvasDraftStatus();
+      renderCanvasEntries(currentBundle.entries);
+    };
+
+    // Clear canvas drafts
+    window.clearCanvasDrafts = function() {
+      if (canvasDrafts.size === 0) return;
+
+      if (confirm(`Clear ${canvasDrafts.size} draft translations?`)) {
+        canvasDrafts.clear();
+        // Send clear request to main thread (localStorage is disabled in Figma sandbox)
+        parent.postMessage({ pluginMessage: { type: 'clearCanvasDrafts' } }, '*');
+        updateCanvasDraftStatus();
+        renderCanvasEntries(currentBundle.entries);
+      }
+    };
+
+    // Send to ChatGPT
+    window.sendToChatGPT = function() {
+      if (!currentBundle) {
+        showNotification('Please scan for text first.', 'error');
+        return;
+      }
+
+      const chatGPTScopeEl = document.getElementById('chatGPTScope');
+      const chatGPTTargetLanguageEl = document.getElementById('chatGPTTargetLanguage');
+      const scope = chatGPTScopeEl ? chatGPTScopeEl.value : '';
+      const targetLanguage = chatGPTTargetLanguageEl ? chatGPTTargetLanguageEl.value.trim() : '';
+
+      if (!targetLanguage) {
+        showNotification('Please enter a target language.', 'error');
+        return;
+      }
+
+      parent.postMessage({
+        pluginMessage: {
+          type: 'sendToChatGPT',
+          options: {
+            scope,
+            targetLanguage
+          }
+        }
+      }, '*');
+    };
+
+    window.sendToChatGPTMulti = function() {
+      if (!currentBundle) {
+        showNotification('Please scan for text first.', 'error');
+        return;
+      }
+
+      const chatGPTScopeEl = document.getElementById('chatGPTScope');
+      const scope = chatGPTScopeEl ? chatGPTScopeEl.value : '';
+      const targetLanguages = getQuickExportLanguages();
+
+      if (targetLanguages.length < 2) {
+        showNotification('Select at least 2 languages in Settings to use multi-language ChatGPT export.', 'error');
+        return;
+      }
+
+      parent.postMessage({
+        pluginMessage: {
+          type: 'sendToChatGPT',
+          options: {
+            scope,
+            targetLanguages
+          }
+        }
+      }, '*');
+    };
+
+    // Load canvas drafts from storage on startup
+    function loadCanvasDrafts() {
+      // Request drafts from main thread (localStorage is disabled in Figma sandbox)
+      parent.postMessage({ pluginMessage: { type: 'loadCanvasDrafts' } }, '*');
+    }
+
+    // Handle draft loading from storage (called by main thread)
+    window.handleCanvasDraftsLoaded = function(drafts) {
+      if (drafts && drafts.length > 0) {
+        canvasDrafts = new Map(drafts);
+        updateCanvasDraftStatus();
+        console.log('Loaded', canvasDrafts.size, 'canvas drafts from storage');
+      }
+    }
+
+    // Initialize canvas editor
+    loadCanvasDrafts();
+    startCanvasAutoSave();
+    requestPremiumStatus();
+    
+  </script>
+</body>
+</html>

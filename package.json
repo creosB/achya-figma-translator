@@ -1,0 +1,51 @@
+{
+  "name": "achya-figma-translator",
+  "version": "1.0.0",
+  "description": "Achya: Figma Translator plugin for extracting and managing translatable text",
+  "main": "dist/code.js",
+  "scripts": {
+    "dev": "npm run watch",
+    "build": "npm run validate && npm run build:prod",
+    "build:dev": "esbuild src/code.ts --bundle --outfile=dist/code.js --target=es2017 --format=iife --platform=browser",
+    "build:prod": "esbuild src/code.ts --bundle --outfile=dist/code.js --target=es2017 --format=iife --platform=browser --minify --drop:console --mangle-props=keep_quoted",
+    "watch": "esbuild src/code.ts --bundle --outfile=dist/code.js --target=es2017 --format=iife --platform=browser --watch",
+    "lint": "eslint src --ext .ts",
+    "lint:fix": "eslint src --ext .ts --fix",
+    "format": "prettier --write \"src/**/*.{ts,html,css,json}\"",
+    "format:check": "prettier --check \"src/**/*.{ts,html,css,json}\"",
+    "typecheck": "tsc --noEmit",
+    "test:txt-import": "npx tsx src/test/txt-import-regression.ts",
+    "test:import-flow": "npx tsx src/test/import-export-flow.test.ts",
+    "test:chatgpt-format": "npx tsx src/test/chatgpt-format.test.ts",
+    "test:apply-multi": "npx tsx src/test/multi-language-apply.test.ts",
+    "test:apply-duplicate": "npx tsx src/test/multi-language-duplicate-frame.test.ts",
+    "test:apply-new-page": "npx tsx src/test/multi-language-new-page.test.ts",
+    "clean": "rimraf dist",
+    "validate": "npm run lint && npm run typecheck && npm run format:check",
+    "test": "npm run build && npm run test:txt-import && npm run test:import-flow",
+    "prepare": "husky || true"
+  },
+  "devDependencies": {
+    "@figma/plugin-typings": "^1.121.0",
+    "@typescript-eslint/eslint-plugin": "^8.54.0",
+    "@typescript-eslint/parser": "^8.54.0",
+    "esbuild": "^0.27.3",
+    "eslint": "^9.39.1",
+    "globals": "^17.3.0",
+    "husky": "^9.1.7",
+    "prettier": "^3.6.2",
+    "rimraf": "^6.1.2",
+    "typescript": "^5.9.3"
+  },
+  "keywords": [
+    "figma",
+    "plugin",
+    "i18n",
+    "translation",
+    "localization"
+  ],
+  "license": "CC-BY-NC-SA-4.0",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

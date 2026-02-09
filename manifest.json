@@ -1,0 +1,15 @@
+{
+  "name": "Achya: Figma Translator",
+  "id": "123456789",
+  "api": "1.0.0",
+  "main": "dist/code.js",
+  "ui": "src/ui.html",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": [
+      "https://api.lemonsqueezy.com",
+      "https://api-cors-anywhere.lemonsqueezy.com"
+    ]
+  }
+}

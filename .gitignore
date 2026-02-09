@@ -1,0 +1,16 @@
+node_modules/
+dist/
+*.map
+*.log
+.DS_Store
+.vscode/
+.idea/
+*.local
+.env
+.env.local
+coverage/
+*.tsbuildinfo
+.tldr/
+src/.tldr/
+*.tgz
+.eslint-todo.txt
